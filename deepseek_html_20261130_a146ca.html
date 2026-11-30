@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>День 5. Структуры данных и геометрические алгоритмы</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 11.5pt; line-height: 1.5; color: #111;
+    max-width: 980px; margin: 0 auto; padding: 24px; background: #fff;
+  }
+  h1 {
+    font-size: 21pt; line-height: 1.2; margin: 32px 0 14px;
+    padding-bottom: 6px; border-bottom: 2px solid #333;
+    page-break-after: avoid; color: #1a3d6d;
+  }
+  h1:first-of-type { margin-top: 0; }
+  h2 {
+    font-size: 16pt; line-height: 1.25; margin: 24px 0 10px;
+    color: #1a3d6d; page-break-after: avoid;
+  }
+  h3 {
+    font-size: 13pt; line-height: 1.3; margin: 18px 0 8px;
+    color: #333; page-break-after: avoid;
+  }
+  h4 {
+    font-size: 11.5pt; line-height: 1.3; margin: 14px 0 6px;
+    color: #444; page-break-after: avoid;
+  }
+  p { margin: 0 0 10px; }
+  ul, ol { margin: 0 0 12px 24px; padding-left: 18px; }
+  li { margin-bottom: 5px; }
+  pre {
+    background: #f5f5f5; border: 1px solid #ddd; border-radius: 6px;
+    padding: 10px 12px; overflow-x: auto; white-space: pre-wrap;
+    word-break: break-word; font-family: Consolas, "Courier New", monospace;
+    font-size: 9.6pt; line-height: 1.35; page-break-inside: avoid;
+  }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    background: #f0f0f0; padding: 1px 3px; border-radius: 3px;
+    font-size: 0.95em;
+  }
+  pre code { background: transparent; padding: 0; }
+  blockquote {
+    border-left: 4px solid #999; margin: 12px 0; padding: 8px 12px;
+    background: #fafafa; color: #333;
+  }
+  table {
+    border-collapse: collapse; width: 100%; margin: 12px 0;
+    font-size: 10.2pt; page-break-inside: avoid;
+  }
+  th, td { border: 1px solid #bbb; padding: 6px 8px; vertical-align: top; text-align: left; }
+  th { background: #eee; }
+  hr { border: 0; border-top: 1px solid #ccc; margin: 24px 0; }
+  .note { color: #555; font-size: 10.3pt; font-style: italic; margin: 6px 0 0; }
+  .formula {
+    background: #f7f9fc; border: 1px solid #d9e2ef; border-radius: 6px;
+    padding: 8px 12px; margin: 10px 0 12px; font-size: 10.8pt;
+    text-align: center;
+  }
+  .formula p { margin: 0 0 4px; }
+  .formula p:last-child { margin-bottom: 0; }
+  @media print {
+    body { padding: 0; max-width: none; font-size: 11pt; }
+    pre { overflow: visible; }
+    h1 { page-break-before: always; }
+    h1:first-of-type { page-break-before: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<p>Это фундаментальный и очень объемный материал, который подводит итог всей первой недели обучения и, в частности, 5-му дню, посвященному структурам данных.</p>
+
+<p>Поскольку в Python рекурсивные структуры данных (особенно Дерево Отрезков) работают медленно из-за накладных расходов языка, во всех решениях ниже мы будем использовать <strong>оптимизированный олимпиадный стиль на Python</strong>: быстрый ввод/вывод (<code>sys.stdin</code>), хранение деревьев в плоских массивах размера <code>4N</code> и сдвиги битов, подробно объясняя каждую строчку.</p>
+
+<hr>
+
+<h1>ДЕНЬ 5. СТРУКТУРЫ ДАННЫХ И ГЕОМЕТРИЧЕСКИЕ АЛГОРИТМЫ</h1>
+
+<hr>
+
+<h1>Урок 30: Метод сканирующей прямой (Sweep Line)</h1>
+
+<h2>1. Философия метода: «Превращаем пространство во время»</h2>
+
+<p>Представьте, что у вас на столе лежат десятки спичек разной длины. Они как-то пересекаются, накладываются друг на друга. Если вы попытаетесь взглянуть на стол целиком и сразу ответить на вопрос: <em>«В каком месте лежит больше всего спичек друг на друге?»</em>, ваш мозг быстро перегрузится.</p>
+
+<p>А теперь представьте, что вы берете длинную линейку, кладете ее на левый край стола и начинаете медленно двигать вправо. Линейка — это <strong>сканирующая прямая</strong>.</p>
+<p>Пока линейка двигается по пустому столу — ничего не происходит. Интересные вещи случаются только в двух случаях:</p>
+<ol>
+  <li>Линейка коснулась <strong>начала</strong> какой-то спички.</li>
+  <li>Линейка коснулась <strong>конца</strong> какой-то спички.</li>
+</ol>
+
+<p><strong>Главная идея метода:</strong> Нам не нужно рассматривать бесконечное количество точек на прямой или плоскости. Нас интересуют только <em>критические точки</em> — <strong>события (events)</strong>, в которых состояние нашей системы меняется. Пространственная координата <code>$X$</code> превращается во «время» <code>$T$</code>.</p>
+
+<hr>
+
+<h2>2. Одномерная сканирующая прямая (1D Sweep Line)</h2>
+
+<h3>Метафора с вечеринкой</h3>
+<p>В комнату приходят и уходят гости. Вы знаете время прихода <code>$L_i$</code> и время ухода <code>$R_i$</code> каждого гостя. Сколько максимум человек было в комнате одновременно?</p>
+
+<p>Вместо того чтобы следить за каждым человеком отдельно, заведем журнал на входе:</p>
+<ul>
+  <li>Когда кто-то заходит в момент <code>$L_i$</code>, мы делаем запись: <code>(время: L_i, изменение: +1)</code>.</li>
+  <li>Когда кто-то выходит в момент <code>$R_i$</code>, мы делаем запись: <code>(время: R_i, изменение: -1)</code>.</li>
+</ul>
+
+<p>Теперь соберем все записи, отсортируем их по времени и просто пройдемся по списку, прибавляя и вычитая единички к текущему количеству людей в комнате (<code>current_guests</code>).</p>
+
+<pre><code>Отрезки:
+1:   [---------]
+2:       [---------]
+3:          [---]
+Координата X:
+   1   3  4   6 7   9
+События:
+   +1  +1 +1 -1 -1  -1
+Баланс:
+0 -&gt; 1 -&gt; 2 -&gt; 3 -&gt; 2 -&gt; 1 -&gt; 0</code></pre>
+
+<h3>Главная ловушка: порядок сортировки при совпадении координат!</h3>
+
+<p>Что, если один гость пришел ровно в ту же секунду <code>$X$</code>, в которую другой ушел? Например, отрезки <code>$[1, 5]$</code> и <code>$[5, 10]$</code>. Считается ли, что в точке <code>$5$</code> находится сразу два отрезка?</p>
+<ul>
+  <li><strong>Если отрезки замкнутые <code>$[L, R]$</code> (включая границы):</strong> Точка <code>$5$</code> принадлежит обоим отрезкам. Значит, сначала мы должны обработать <strong>приход</strong> нового гостя, зафиксировать рекорд (2 человека), и только потом обработать <strong>уход</strong> старого.</li>
+  <li><strong>Если полуинтервалы <code>$[L, R)$</code> (правая граница не включена):</strong> Сначала старый уходит, потом новый приходит.</li>
+</ul>
+
+<p><strong>Как реализовать правильную сортировку в Python?</strong></p>
+<p>В Python кортежи <code>(a, b)</code> сортируются лексикографически: сначала сравниваются первые элементы <code>a</code>, а если они равны — вторые элементы <code>b</code>.</p>
+
+<p>Если мы обозначим типы событий числами:</p>
+<ul>
+  <li><code>type = -1</code> (открытие отрезка)</li>
+  <li><code>type = +1</code> (закрытие отрезка)</li>
+</ul>
+
+<p>Тогда при сортировке кортежей <code>(x, type)</code> в одной и той же точке <code>x</code> событие <code>(x, -1)</code> автоматически встанет <strong>раньше</strong>, чем <code>(x, +1)</code>, потому что <code>$-1 &lt; 1$</code>!</p>
+<p><em>Внимание:</em> при обработке события <code>type = -1</code> мы должны <strong>прибавлять</strong> 1 к балансу, а при <code>type = +1</code> — <strong>вычитать</strong> 1 (или просто вычитать <code>type</code>).</p>
+
+<h3>Алгоритм 1D Сканлайна (шаблон):</h3>
+<ol>
+  <li>Создать пустой список <code>events = []</code>.</li>
+  <li>Для каждого объекта (отрезка, точки) добавить его граничные точки в <code>events</code> в виде кортежей <code>(координата, тип_события, доп_информация)</code>.</li>
+  <li>Вызвать <code>events.sort()</code>.</li>
+  <li>Завести переменные состояния (например, <code>current_open = 0</code>) и пройтись циклом по <code>events</code>.</li>
+</ol>
+
+<hr>
+
+<h2>3. Сканлайн с точками и отрезками</h2>
+
+<p>Частая задача: даны <code>$N$</code> отрезков <code>$[L_i, R_i]$</code> и <code>$M$</code> точек <code>$P_j$</code>. Для каждой точки нужно узнать, скольким отрезкам она принадлежит.</p>
+
+<p>Здесь у нас <strong>три</strong> типа событий в точке <code>$X$</code>:</p>
+<ol>
+  <li>Начало отрезка (должно идти самым первым, чтобы захватить точку на границе).</li>
+  <li>Сама точка (запрос: «сколько сейчас открыто отрезков?»).</li>
+  <li>Конец отрезка (должно идти последним, чтобы не закрыться раньше, чем мы посчитаем точку на правой границе).</li>
+</ol>
+
+<p>Кодируем типы:</p>
+<ul>
+  <li>Начало отрезка: <code>-1</code></li>
+  <li>Точка-запрос: <code>0</code></li>
+  <li>Конец отрезка: <code>+1</code></li>
+</ul>
+
+<p>При таком кодировании в одной координате <code>$X$</code> порядок после <code>.sort()</code> будет идеальным: <code>-1</code>, затем <code>0</code>, затем <code>+1</code>.</p>
+
+<hr>
+
+<h2>4. Сжатие координат (Coordinate Compression)</h2>
+
+<p>Прежде чем перейти к 2D сканлайну, нам нужен важнейший технический прием.</p>
+<p>Представьте, что мы хотим использовать Дерево Отрезков или Дерево Фенвика (из уроков 27–29), но координаты наших точек и отрезков достигают <code>$10^9$</code> или даже отрицательные (<code>$-10^9 \dots 10^9$</code>). Мы не можем создать массив размера <code>$10^9$</code> — мы получим <code>Memory Limit Exceeded</code>.</p>
+
+<p>Но если у нас всего <code>$N = 10^5$</code> отрезков, то различных координат у них не больше, чем <code>$2 \cdot 10^5$</code>! Огромные пустоты между координатами <code>$5$</code> и <code>$1\,000\,000\,000$</code> нам не нужны. Мы можем пронумеровать все используемые координаты подряд: <code>$0, 1, 2, \dots, K-1$</code>.</p>
+
+<p><strong>Как это делается в Python в 3 строчки:</strong></p>
+
+<pre><code>raw_coords = [100, -50, 1000000000, 100, 42]
+
+# 1. Удаляем дубликаты через set() и сортируем
+unique_coords = sorted(list(set(raw_coords)))
+# unique_coords = [-50, 42, 100, 1000000000]
+
+# 2. Создаем словарь для быстрого перевода: Реальная_координата -&gt; Сжатый_индекс
+comp = {val: idx for idx, val in enumerate(unique_coords)}
+# comp = {-50: 0, 42: 1, 100: 2, 1000000000: 3}
+
+# Обратный перевод из сжатого индекса `i` в реальную координату — это просто unique_coords[i]!</code></pre>
+
+<hr>
+
+<h2>5. Двумерная сканирующая прямая (2D Sweep Line)</h2>
+
+<p>Что делать, если объекты находятся на плоскости (2D)? Например, прямоугольники и точки.</p>
+<p>Мы применяем метод декомпозиции размерностей:</p>
+<ul>
+  <li><strong>Ось <code>$X$</code> становится временем</strong> (по ней едет вертикальная сканирующая прямая слева направо).</li>
+  <li><strong>Ось <code>$Y$</code> обслуживается структурой данных</strong> (Деревом Фенвика или Деревом Отрезков).</li>
+</ul>
+
+<pre><code>      Ось Y (Структура данных: Дерево Отрезков / Фенвика)
+       ^
+       |        | Сканлайн
+   y2 -|--------+-------+
+       |        | Прям. |
+   y1 -|--------+-------+
+       |        |
+      -+--------+------&gt; Ось X (Время: Сортировка событий)
+               x1      x2</code></pre>
+
+<p>Когда вертикальная прямая наезжает на левую границу прямоугольника (<code>$x_1$</code>), на оси <code>$Y$</code> появляется отрезок <code>$[y_1, y_2]$</code>. Мы говорим нашему Дереву Отрезков: <em>«Прибавь +1 на отрезке от <code>$y_1$</code> до <code>$y_2$</code>»</em>.</p>
+<p>Когда прямая доходит до правой границы (<code>$x_2$</code>), мы говорим Дереву: <em>«Прибавь -1 на отрезке от <code>$y_1$</code> до <code>$y_2$</code>»</em>.</p>
+
+<p>Таким образом, двумерная статическая задача превращается в одномерную динамическую задачу!</p>
+
+<hr>
+
+<h2>Практика к Уроку 30: Разбор базовых задач</h2>
+
+<h3>Задача 30.1. Таможенный контроль (Классический 1D Сканлайн)</h3>
+
+<p><strong>Легенда:</strong></p>
+<p>В аэропорту приземлилось несколько рейсов. Для каждого из <code>$N$</code> пассажиров известно время его прихода в зону таможенного контроля <code>$L_i$</code> и время завершения досмотра <code>$R_i$</code> (включительно). Начальник смены хочет узнать две вещи: какое максимальное количество пассажиров находилось в зоне контроля одновременно, и в какой самый ранний момент времени это произошло.</p>
+
+<p><strong>Формат входных данных:</strong></p>
+<p>В первой строке дано целое число <code>$N$</code> (<code>$1 \le N \le 2 \cdot 10^5$</code>) — количество пассажиров.</p>
+<p>В следующих <code>$N$</code> строках даны по два целых числа <code>$L_i$</code> и <code>$R_i$</code> (<code>$0 \le L_i \le R_i \le 10^9$</code>) — время прихода и ухода <code>$i$</code>-го пассажира.</p>
+
+<p><strong>Формат выходных данных:</strong></p>
+<p>Выведите два целых числа через пробел: максимальное число людей, находившихся в зоне контроля одновременно, и минимальный момент времени, когда был достигнут этот максимум.</p>
+
+<p><strong>Пример:</strong></p>
+<pre><code>Ввод:
+4
+1 5
+2 6
+4 8
+5 9
+
+Вывод:
+3 4</code></pre>
+
+<p><strong>Разбор и пояснение решения:</strong></p>
+<p>Поскольку границы <code>$[L_i, R_i]$</code> включены, пассажир, пришедший в момент <code>$5$</code>, пересекается с пассажиром, уходящим в момент <code>$5$</code>.</p>
+<p>Создадим события: <code>(L_i, -1)</code> для прихода и <code>(R_i, +1)</code> для ухода.</p>
+<p>Отсортируем события. При проходе по событиям будем поддерживать текущий счетчик <code>cur</code>. Если <code>type == -1</code>, увеличиваем <code>cur</code> на 1. Если <code>type == +1</code>, уменьшаем на 1.</p>
+<p>Когда <code>cur</code> становится строго больше нашего текущего рекорда <code>max_guests</code>, мы обновляем рекорд и запоминаем координату текущего события. Так как мы идем слева направо и используем строгое неравенство <code>cur &gt; max_guests</code>, мы гарантированно запомним самую первую (минимальную) координату времени!</p>
+
+<p><strong>Код решения (Python):</strong></p>
+<pre><code>import sys
+
+
+def solve():
+    input = sys.stdin.readline
+    n_str = input().strip()
+    if not n_str:
+        return
+    n = int(n_str)
+
+    events = []
+    for _ in range(n):
+        l, r = map(int, input().split())
+        # -1 для открытия (приоритет при сортировке), +1 для закрытия
+        events.append((l, -1))
+        events.append((r, 1))
+
+    # Сортируем: сначала по времени, при равенстве времени — сначала -1, потом +1
+    events.sort()
+
+    cur_guests = 0
+    max_guests = 0
+    best_time = 0
+
+    for time, event_type in events:
+        if event_type == -1:
+            cur_guests += 1
+            if cur_guests &gt; max_guests:
+                max_guests = cur_guests
+                best_time = time
+        else:
+            cur_guests -= 1
+
+    print(f"{max_guests} {best_time}")
+
+
+if __name__ == "__main__":
+    solve()</code></pre>
+<p><em>Асимптотика:</em> Время <code>$O(N \log N)$</code> из-за сортировки <code>$2N$</code> событий, Память <code>$O(N)$</code>.</p>
+
+<hr>
+
+<h3>Задача 30.2. Покраска забора (Объединение отрезков)</h3>
+
+<p><strong>Легенда:</strong></p>
+<p>Том Сойер красил очень длинный забор. Он подходил к забору <code>$N$</code> раз, и в <code>$i$</code>-й раз красил участок от отметки <code>$L_i$</code> до отметки <code>$R_i$</code>. Некоторые участки он мог покрасить дважды или трижды, а какие-то — оставить нетронутыми. Помогите тете Полли определить общую длину покрашенной части забора, а также вывести список всех непрерывных закрашенных кусков слева направо. (Если один участок заканчивается в точке <code>$X$</code>, а другой начинается в точке <code>$X$</code>, они сливаются в один непрерывный кусок).</p>
+
+<p><strong>Формат входных данных:</strong></p>
+<p>В первой строке дано число <code>$N$</code> (<code>$1 \le N \le 10^5$</code>).</p>
+<p>В следующих <code>$N$</code> строках даны пары чисел <code>$L_i, R_i$</code> (<code>$-10^9 \le L_i &lt; R_i \le 10^9$</code>).</p>
+
+<p><strong>Формат выходных данных:</strong></p>
+<p>В первой строке выведите два числа: общую длину закрашенной части и количество получившихся непрерывных отрезков <code>$K$</code>.</p>
+<p>В следующих <code>$K$</code> строках выведите начала и концы этих отрезков в порядке возрастания.</p>
+
+<p><strong>Пример:</strong></p>
+<pre><code>Ввод:
+4
+1 3
+2 5
+5 7
+9 10
+
+Вывод:
+7 2
+1 7
+9 10</code></pre>
+
+<p><strong>Разбор и пояснение решения:</strong></p>
+<p>Эту задачу можно решить двумя способами: классическим сканлайном по точкам или жадным слиянием отсортированных отрезков. Разберем метод через <strong>события и баланс</strong>, так как он легко обобщается на более сложные задачи (например, «найти длину забора, покрашенного ровно в 2 слоя»).</p>
+
+<p>Условие «отрезки <code>$[2, 5]$</code> и <code>$[5, 7]$</code> сливаются в <code>$[2, 7]$</code>» означает, что в точке <code>$5$</code> забор не должен прерываться! Чтобы наш счетчик слоев краски (<code>balance</code>) в точке <code>$5$</code> не упал до нуля, мы должны сначала открыть новый отрезок (<code>-1</code>), а потом закрыть старый (<code>+1</code>).</p>
+<ol>
+  <li>Когда <code>balance</code> меняется с <code>0</code> на <code>1</code>, это значит, что закончилась пустота и начался новый непрерывный кусок забора. Запоминаем эту координату как <code>start_x</code>.</li>
+  <li>Когда <code>balance</code> падает с <code>1</code> до <code>0</code>, текущий кусок забора закончился в текущей координате <code>x</code>. Мы добавляем отрезок <code>[start_x, x]</code> в ответ и прибавляем <code>x - start_x</code> к общей длине!</li>
+</ol>
+
+<p><strong>Код решения (Python):</strong></p>
+<pre><code>import sys
+
+
+def solve():
+    input = sys.stdin.readline
+    n_str = input().strip()
+    if not n_str:
+        return
+    n = int(n_str)
+
+    events = []
+    for _ in range(n):
+        l, r = map(int, input().split())
+        events.append((l, -1))  # Начало отрезка
+        events.append((r, 1))  # Конец отрезка
+
+    events.sort()
+
+    merged_segments = []
+    total_length = 0
+    balance = 0
+    start_x = 0
+
+    for x, event_type in events:
+        if event_type == -1:
+            if balance == 0:
+                # Мы переходим из пустоты (0) в закрашенную область (1)
+                start_x = x
+            balance += 1
+        else:
+            balance -= 1
+            if balance == 0:
+                # Закончился последний открытый отрезок
+                merged_segments.append((start_x, x))
+                total_length += x - start_x
+
+    print(f"{total_length} {len(merged_segments)}")
+    for l, r in merged_segments:
+        print(f"{l} {r}")
+
+
+if __name__ == "__main__":
+    solve()</code></pre>
+
+<hr>
+<hr>
+
+<h1>Урок 31: Решение задач (Практикум: Структуры данных в действии)</h1>
+
+<p>На этом уроке мы научимся комбинировать идеи из уроков 26–30: Таблицу разреженных значений (Sparse Table), Дерево Фенвика, Дерево Отрезков с нестандартными функциями в вершинах и одномерное сканирование.</p>
+
+<hr>
+
+<h3>Задача 31.1. Строгий строй (Дерево Фенвика + Сканлайн по массиву)</h3>
+
+<p><strong>Легенда:</strong></p>
+<p>На параде в ряд выстроились <code>$N$</code> солдат. Рост <code>$i$</code>-го солдата равен <code>$A_i$</code>. Генерал считает, что строй выглядит «ужасно», если находятся такие три солдата на позициях <code>$i, j, k$</code>, что они стоят по порядку (<code>$1 \le i &lt; j &lt; k \le N$</code>), но их рост строго убывает (<code>$A_i &gt; A_j &gt; A_k$</code>).</p>
+<p>Помогите генералу посчитать степень «ужасности» строя — общее количество таких троек <code>$(i, j, k)$</code>.</p>
+
+<p><strong>Формат входных данных:</strong></p>
+<p>В первой строке дано число <code>$N$</code> (<code>$3 \le N \le 10^5$</code>) — количество солдат.</p>
+<p>Во второй строке даны <code>$N$</code> целых чисел <code>$A_1, A_2, \dots, A_N$</code> (<code>$1 \le A_i \le 10^9$</code>) — рост каждого солдата.</p>
+
+<p><strong>Формат выходных данных:</strong></p>
+<p>Выведите одно число — количество троек <code>$(i, j, k)$</code>, таких что <code>$i &lt; j &lt; k$</code> и <code>$A_i &gt; A_j &gt; A_k$</code>.</p>
+
+<p><strong>Пример:</strong></p>
+<pre><code>Ввод:
+5
+5 4 3 2 1
+
+Вывод:
+10</code></pre>
+<p><em>(Пояснение к примеру: любая тройка солдат образует убывающую последовательность. Число сочетаний из 5 по 3 равно <code>$\frac{5 \cdot 4 \cdot 3}{1 \cdot 2 \cdot 3} = 10$</code>).</em></p>
+
+<p><strong>Разбор и пояснение решения:</strong></p>
+<p>Это классическая задача на «тройные инверсии». Если перебирать <code>$i, j, k$</code> вложенными циклами, получим <code>$O(N^3)$</code> — слишком долго.</p>
+<p>Применим идею фиксации <strong>среднего элемента</strong>!</p>
+<p>Представьте, что мы зафиксировали среднего солдата в тройке — это позиция <code>$j$</code>.</p>
+<p>Чтобы составить с ним тройку, нам нужно:</p>
+<ol>
+  <li>Выбрать одного солдата <strong>слева</strong> от <code>$j$</code>, который <strong>выше</strong> <code>$A_j$</code>. Пусть таких солдат <code>greater_left</code>.</li>
+  <li>Выбрать одного солдата <strong>справа</strong> от <code>$j$</code>, который <strong>ниже</strong> <code>$A_j$</code>. Пусть таких солдат <code>smaller_right</code>.</li>
+</ol>
+
+<p>По правилу произведения в комбинаторике, количество троек с центром в позиции <code>$j$</code> равно просто:</p>
+<p><code>greater_left * smaller_right</code>!</p>
+
+<p>Если мы сможем для каждого <code>$j$</code> быстро узнавать эти два числа, мы просто сложим их произведения и получим ответ.</p>
+<p>Как быстро считать количество элементов слева, которые больше <code>$A_j$</code>?</p>
+<p>Используем <strong>Дерево Фенвика</strong> и <strong>Сжатие координат</strong>!</p>
+<ol>
+  <li>Сожмем все значения роста <code>$A_i$</code> в числа от <code>$1$</code> до <code>$U$</code> (где <code>$U \le N$</code>).</li>
+  <li>Заведем Дерево Фенвика <code>fenw_left</code>, в котором на позиции <code>$x$</code> будет стоять <code>$1$</code>, если мы уже встретили солдата со сжатым ростом <code>$x$</code>.</li>
+  <li>Идем сканирующей прямой (указателем <code>$j$</code>) слева направо. Для текущего солдата с ростом <code>$x$</code>: сколько уже добавленных (стоящих левее) солдат имеют рост строго больше <code>$x$</code>? Это сумма в Дереве Фенвика на отрезке <code>$[x + 1, U]$</code>. После подсчета добавляем самого солдата <code>$x$</code> в дерево (<code>add(x, 1)</code>).</li>
+  <li>Аналогично делаем проход <strong>справа налево</strong> со вторым Деревом Фенвика <code>fenw_right</code> и считаем для каждого <code>$j$</code>, сколько солдат правее имеют рост на отрезке <code>$[1, x - 1]$</code>.</li>
+</ol>
+
+<p><strong>Код решения (Python):</strong></p>
+<pre><code>import sys
+
+
+# Классическое Дерево Фенвика (1-индексация)
+class FenwickTree:
+
+    def __init__(self, size):
+        self.n = size
+        self.tree = [0] * (size + 1)
+
+    def add(self, idx, val):
+        while idx &lt;= self.n:
+            self.tree[idx] += val
+            idx += idx &amp; (-idx)
+
+    def query(self, idx):
+        """Сумма на префиксе [1, idx]"""
+        s = 0
+        while idx &gt; 0:
+            s += self.tree[idx]
+            idx -= idx &amp; (-idx)
+        return s
+
+    def query_range(self, l, r):
+        """Сумма на отрезке [l, r]"""
+        if l &gt; r:
+            return 0
+        return self.query(r) - self.query(l - 1)
+
+
+def solve():
+    input = sys.stdin.readline
+    n_str = input().strip()
+    if not n_str:
+        return
+    n = int(n_str)
+    a = list(map(int, input().split()))
+
+    # 1. Сжатие координат (в 1-индексацию для Фенвика: от 1 до U)
+    unique_a = sorted(list(set(a)))
+    comp = {val: i + 1 for i, val in enumerate(unique_a)}
+    U = len(unique_a)
+
+    compressed_a = [comp[val] for val in a]
+
+    # Массивы для хранения результатов для каждого центра j
+    greater_left = [0] * n
+    smaller_right = [0] * n
+
+    # 2. Проход слева направо
+    fenw_left = FenwickTree(U)
+    for j in range(n):
+        x = compressed_a[j]
+        # Сколько уже добавленных элементов строго больше x (в диапазоне [x+1, U])
+        greater_left[j] = fenw_left.query_range(x + 1, U)
+        # Добавляем текущий элемент в дерево
+        fenw_left.add(x, 1)
+
+    # 3. Проход справа налево
+    fenw_right = FenwickTree(U)
+    for j in range(n - 1, -1, -1):
+        x = compressed_a[j]
+        # Сколько элементов правее строго меньше x (в диапазоне [1, x-1])
+        smaller_right[j] = fenw_right.query_range(1, x - 1)
+        fenw_right.add(x, 1)
+
+    # 4. Подсчет итогового ответа
+    total_triplets = 0
+    for j in range(n):
+        total_triplets += greater_left[j] * smaller_right[j]
+
+    print(total_triplets)
+
+
+if __name__ == "__main__":
+    solve()</code></pre>
+<p><em>Асимптотика:</em> Время <code>$O(N \log N)$</code>, Память <code>$O(N)$</code>.</p>
+
+<hr>
+
+<h3>Задача 31.2. Гармония чисел (Sparse Table + Бинарный поиск)</h3>
+
+<p><strong>Легенда:</strong></p>
+<p>Математик назвал подотрезок массива <code>$[L, R]$</code> «гармоничным», если наибольший общий делитель (НОД / GCD) всех чисел на этом подотрезке в точности равен минимальному числу на этом же подотрезке. Иными словами, минимальное число подотрезка делит нацело все остальные числа этого подотрезка.</p>
+<p>Вам дан массив из <code>$N$</code> чисел. Найдите максимальную возможную длину гармоничного подотрезка, а также количество таких гармоничных подотрезков максимальной длины и их левые границы.</p>
+
+<p><strong>Формат входных данных:</strong></p>
+<p>В первой строке дано число <code>$N$</code> (<code>$1 \le N \le 10^5$</code>).</p>
+<p>Во второй строке даны <code>$N$</code> целых чисел <code>$A_1, A_2, \dots, A_N$</code> (<code>$1 \le A_i \le 10^9$</code>).</p>
+
+<p><strong>Формат выходных данных:</strong></p>
+<p>В первой строке выведите два числа: количество гармоничных подотрезков максимальной длины и саму эту длину <code>$K$</code> (размер подотрезка минус 1, то есть <code>$R - L$</code>).</p>
+<p>Во второй строке выведите в порядке возрастания левые границы <code>$L$</code> (в 1-индексации) всех таких отрезков.</p>
+
+<p><strong>Пример:</strong></p>
+<pre><code>Ввод:
+5
+4 6 3 12 9
+
+Вывод:
+1 3
+2</code></pre>
+<p><em>(Пояснение: Подотрезок с индексами со 2-го по 5-й <code>[6, 3, 12, 9]</code> имеет минимум <code>3</code> и НОД <code>3</code>. Его длина <code>$R - L = 5 - 2 = 3$</code>. Левая граница равна <code>2</code>).</em></p>
+
+<p><strong>Разбор и пояснение решения:</strong></p>
+<p>Давайте заметим важное математическое свойство:</p>
+<ol>
+  <li>НОД набора чисел <strong>never</strong> (никогда) не может быть больше, чем минимальное число из этого набора: <code>$\text{GCD}(L, R) \le \min(L, R)$</code>.</li>
+  <li>Равенство <code>$\text{GCD}(L, R) = \min(L, R)$</code> выполняется тогда и только тогда, когда все числа на <code>$[L, R]$</code> делятся на <code>$\min(L, R)$</code>.</li>
+  <li><strong>Монотонность!</strong> Если на каком-то отрезке длины <code>$Len$</code> есть число <code>$X$</code>, которое делит все остальные числа этого отрезка, то и на более коротком отрезке это свойство легко сохранить. А если ни на одном отрезке длины <code>$Len$</code> такого числа нет, то и на отрезках длины <code>$Len + 1$</code> его точно не будет (ведь при расширении отрезка НОД может только уменьшаться или оставаться прежним, а условие делимости становится только жестче!).</li>
+</ol>
+
+<p>Значит, мы можем применить <strong>Бинарный поиск по ответу</strong> (из Урока 2) для поиска максимальной длины <code>$K$</code>!</p>
+<p>Но чтобы внутри бинарного поиска за <code>$O(N)$</code> проверить, существует ли подходящий отрезок длины <code>$mid$</code>, нам нужно уметь за <strong><code>$O(1)$</code></strong> находить <code>$\text{GCD}(L, R)$</code> и <code>$\min(L, R)$</code>.</p>
+<p>Какая структура данных отвечает на запросы идемпотентных операций (<code>$\min$</code> и <code>$\text{GCD}$</code>) за <code>$O(1)$</code> без изменений элементов? <strong>Sparse Table (Таблица разреженных значений)</strong> из Урока 26!</p>
+<p>Ведь <code>$\min(a, a) = a$</code> и <code>$\text{GCD}(a, a) = a$</code>. Значит, пересечение двух отрезков длины <code>$2^p$</code> даст абсолютно точный ответ как для минимума, так и для НОД!</p>
+
+<p><strong>Код решения (Python):</strong></p>
+<pre><code>import math
+import sys
+
+
+def solve():
+    input = sys.stdin.readline
+    n_str = input().strip()
+    if not n_str:
+        return
+    n = int(n_str)
+    a = list(map(int, input().split()))
+
+    # Предподсчет логарифмов для O(1) запросов
+    lg = [0] * (n + 1)
+    for i in range(2, n + 1):
+        lg[i] = lg[i // 2] + 1
+
+    max_k = lg[n] + 1
+
+    # st_min[k][i] — минимум на отрезке длины 2^k, начиная с индекса i
+    # st_gcd[k][i] — НОД на отрезке длины 2^k, начиная с индекса i
+    st_min = [[0] * n for _ in range(max_k)]
+    st_gcd = [[0] * n for _ in range(max_k)]
+
+    # База динамики (длина 2^0 = 1)
+    for i in range(n):
+        st_min[0][i] = a[i]
+        st_gcd[0][i] = a[i]
+
+    # Построение Sparse Table за O(N log N)
+    for k in range(1, max_k):
+        half_len = 1 &lt;&lt; (k - 1)
+        limit = n - (1 &lt;&lt; k) + 1
+        row_min_prev = st_min[k - 1]
+        row_min_curr = st_min[k]
+        row_gcd_prev = st_gcd[k - 1]
+        row_gcd_curr = st_gcd[k]
+
+        for i in range(limit):
+            # Минимум
+            v1 = row_min_prev[i]
+            v2 = row_min_prev[i + half_len]
+            row_min_curr[i] = v1 if v1 &lt; v2 else v2
+            # НОД
+            row_gcd_curr[i] = math.gcd(row_gcd_prev[i], row_gcd_prev[i + half_len])
+
+    # Функция проверки: возвращает список левых границ для заданной разницы diff = R - L
+    def get_valid_starts(diff):
+        length = diff + 1
+        k = lg[length]
+        shift = length - (1 &lt;&lt; k)
+
+        row_min = st_min[k]
+        row_gcd = st_gcd[k]
+        valid_l = []
+
+        for l in range(n - diff):
+            # Минимум на [l, l + diff]
+            m1 = row_min[l]
+            m2 = row_min[l + shift]
+            cur_min = m1 if m1 &lt; m2 else m2
+
+            # НОД на [l, l + diff]
+            cur_gcd = math.gcd(row_gcd[l], row_gcd[l + shift])
+
+            if cur_min == cur_gcd:
+                valid_l.append(l + 1)  # Перевод в 1-индексацию
+        return valid_l
+
+    # Бинарный поиск по величине diff = R - L (от 0 до n - 1)
+    low = 0
+    high = n - 1
+    best_diff = 0
+    best_starts = [i + 1 for i in range(n)]
+
+    while low &lt;= high:
+        mid = (low + high) // 2
+        starts = get_valid_starts(mid)
+        if starts:
+            best_diff = mid
+            best_starts = starts
+            low = mid + 1  # Пробуем найти отрезок еще длиннее
+        else:
+            high = mid - 1
+
+    print(f"{len(best_starts)} {best_diff}")
+    print(*(best_starts))
+
+
+if __name__ == "__main__":
+    solve()</code></pre>
+
+<hr>
+
+<h3>Задача 31.3. Биржевая аналитика (Дерево Отрезков с кастомным слиянием)</h3>
+
+<p><strong>Легенда:</strong></p>
+<p>Аналитик фондового рынка следит за акциями компании на протяжении <code>$N$</code> дней. В <code>$i$</code>-й день изменение цены акции составило <code>$A_i$</code> долларов (число может быть отрицательным, если акция упала, или положительным, если выросла).</p>
+<p>К аналитику поступает <code>$Q$</code> запросов двух типов:</p>
+<ol>
+  <li><code>1 i v</code> — оказалось, что в отчете за <code>$i$</code>-й день была ошибка, и реальное изменение цены равно <code>$v$</code>.</li>
+  <li><code>2 l r</code> — инвестор хочет узнать, какую максимальную прибыль он мог бы получить, если бы купил акцию в некоторый день <code>$x$</code> и продал в день <code>$y$</code> внутри периода <code>$[l, r]$</code> (<code>$l \le x \le y \le r$</code>). Иными словами, нужно найти максимальную сумму непрерывного непустого подотрезка внутри отрезка <code>$[l, r]$</code>.</li>
+</ol>
+
+<p><strong>Формат входных данных:</strong></p>
+<p>В первой строке даны числа <code>$N$</code> и <code>$Q$</code> (<code>$1 \le N, Q \le 5 \cdot 10^4$</code>).</p>
+<p>Во второй строке даны <code>$N$</code> чисел <code>$A_i$</code> (<code>$-10^4 \le A_i \le 10^4$</code>).</p>
+<p>В следующих <code>$Q$</code> строках даны запросы в формате, описанном в условии.</p>
+
+<p><strong>Формат выходных данных:</strong></p>
+<p>На каждый запрос типа <code>2</code> выведите в отдельной строке максимальную сумму непустого подотрезка на <code>$[l, r]$</code>.</p>
+
+<p><strong>Пример:</strong></p>
+<pre><code>Ввод:
+5 3
+1 2 -10 3 4
+2 1 5
+1 3 -1
+2 1 5
+
+Вывод:
+7
+9</code></pre>
+<p><em>(Пояснение: Изначально массив <code>[1, 2, -10, 3, 4]</code>. Лучший подотрезок <code>[3, 4]</code> дает сумму <code>7</code>. После замены <code>-10</code> на <code>-1</code> массив становится <code>[1, 2, -1, 3, 4]</code>, и теперь выгодно взять весь массив целиком: <code>1 + 2 - 1 + 3 + 4 = 9</code>).</em></p>
+
+<p><strong>Разбор и пояснение решения:</strong></p>
+<p>Это знаменитая классическая задача (известная как GSS3 на SPOJ). Обычное Дерево Отрезков хранит в вершине одно число (например, сумму). Но зная только максимальный подотрезок левого сына и максимальный подотрезок правого сына, мы <strong>не сможем</strong> объединить их!</p>
+<p>Почему? Потому что лучший подотрезок объединенного узла может <strong>пересекать границу</strong> между левым и правым сыном!</p>
+
+<pre><code>      [      Узел родитель      ]
+      /                         \
+[ Левый сын ]             [ Правый сын ]
+     [...суффикс] + [префикс...]
+          \             /
+       Новый лучший подотрезок!</code></pre>
+
+<p>Что нужно хранить в каждой вершине Дерева Отрезков, чтобы уметь объединять (<code>merge</code>) двух сыновей <code>Left</code> и <code>Right</code> за <code>$O(1)$</code>? Четыре величины:</p>
+<ol>
+  <li><code>total_sum</code> — просто сумма всех элементов узла.<br>
+  <em>Формула слияния:</em> <code>Left.total_sum + Right.total_sum</code></li>
+  <li><code>max_pref</code> — максимальная сумма префикса (начинается строго с левого края узла).<br>
+  <em>Формула слияния:</em> Либо это лучший префикс левого сына, либо мы берем левого сына <strong>целиком</strong> и приклеиваем к нему лучший префикс правого сына: <code>max(Left.max_pref, Left.total_sum + Right.max_pref)</code>.</li>
+  <li><code>max_suff</code> — максимальная сумма суффикса (заканчивается строго на правом краю узла).<br>
+  <em>Формула слияния:</em> <code>max(Right.max_suff, Right.total_sum + Left.max_suff)</code>.</li>
+  <li><code>max_ans</code> — искомый ответ (максимальный подотрезок где угодно внутри узла).<br>
+  <em>Формула слияния:</em> Либо он целиком слева, либо целиком справа, либо склеен на стыке из лучшего суффикса левого сына и лучшего префикса правого: <code>max(Left.max_ans, Right.max_ans, Left.max_suff + Right.max_pref)</code>.</li>
+</ol>
+
+<p><strong>Код решения (Python):</strong></p>
+<pre><code>import sys
+
+# Увеличиваем лимит рекурсии для глубоких деревьев
+sys.setrecursionlimit(200000)
+
+
+def solve():
+    input = sys.stdin.readline
+    first_line = input().split()
+    if not first_line:
+        return
+    n, q = map(int, first_line)
+    a = list(map(int, input().split()))
+
+    # Для скорости в Python храним 4 отдельных плоских массива вместо создания объектов!
+    size = 4 * n
+    t_sum = [0] * size
+    t_pref = [0] * size
+    t_suff = [0] * size
+    t_ans = [0] * size
+
+    # Функция обновления родителя v из сыновей left_v и right_v
+    def pull(v):
+        lv = v &lt;&lt; 1  # 2 * v
+        rv = lv | 1  # 2 * v + 1
+
+        t_sum[v] = t_sum[lv] + t_sum[rv]
+        t_pref[v] = max(t_pref[lv], t_sum[lv] + t_pref[rv])
+        t_suff[v] = max(t_suff[rv], t_sum[rv] + t_suff[lv])
+        t_ans[v] = max(t_ans[lv], t_ans[rv], t_suff[lv] + t_pref[rv])
+
+    # Построение дерева
+    def build(v, tl, tr):
+        if tl == tr:
+            val = a[tl]
+            t_sum[v] = t_pref[v] = t_suff[v] = t_ans[v] = val
+            return
+        tm = (tl + tr) &gt;&gt; 1
+        build(v &lt;&lt; 1, tl, tm)
+        build((v &lt;&lt; 1) | 1, tm + 1, tr)
+        pull(v)
+
+    # Точечное обновление
+    def update(v, tl, tr, pos, new_val):
+        if tl == tr:
+            t_sum[v] = t_pref[v] = t_suff[v] = t_ans[v] = new_val
+            return
+        tm = (tl + tr) &gt;&gt; 1
+        if pos &lt;= tm:
+            update(v &lt;&lt; 1, tl, tm, pos, new_val)
+        else:
+            update((v &lt;&lt; 1) | 1, tm + 1, tr, pos, new_val)
+        pull(v)
+
+    # Запрос на отрезке [l, r]. Возвращает кортеж (sum, pref, suff, ans)
+    def query(v, tl, tr, l, r):
+        if l &lt;= tl and tr &lt;= r:
+            return (t_sum[v], t_pref[v], t_suff[v], t_ans[v])
+        tm = (tl + tr) &gt;&gt; 1
+        if r &lt;= tm:
+            return query(v &lt;&lt; 1, tl, tm, l, r)
+        if l &gt; tm:
+            return query((v &lt;&lt; 1) | 1, tm + 1, tr, l, r)
+
+        # Если запрос задевает обоих сыновей, получаем ответы и сливаем их вручную
+        l_sum, l_pref, l_suff, l_ans = query(v &lt;&lt; 1, tl, tm, l, r)
+        r_sum, r_pref, r_suff, r_ans = query((v &lt;&lt; 1) | 1, tm + 1, tr, l, r)
+
+        res_sum = l_sum + r_sum
+        res_pref = max(l_pref, l_sum + r_pref)
+        res_suff = max(r_suff, r_sum + l_suff)
+        res_ans = max(l_ans, r_ans, l_suff + r_pref)
+        return (res_sum, res_pref, res_suff, res_ans)
+
+    build(1, 0, n - 1)
+
+    out = []
+    for _ in range(q):
+        parts = list(map(int, input().split()))
+        if parts[0] == 1:
+            # 1 i v (переводим i в 0-индексацию)
+            update(1, 0, n - 1, parts[1] - 1, parts[2])
+        else:
+            # 2 l r (переводим в 0-индексацию)
+            res = query(1, 0, n - 1, parts[1] - 1, parts[2] - 1)
+            out.append(str(res[3]))  # 3-й элемент кортежа — это t_ans
+
+    print("\n".join(out))
+
+
+if __name__ == "__main__":
+    solve()</code></pre>
+
+<hr>
+<hr>
+
+<h1>Урок 32: Решение задач (Продвинутый практикум: 2D Сканлайн + Дерево Отрезков с Lazy Propagation)</h1>
+
+<p>Это финальный и самый мощный урок 5-го дня. Здесь мы соединим <strong>Метод сканирующей прямой на плоскости (2D)</strong> с <strong>Деревом Фенвика</strong> и <strong>Деревом Отрезков с отложенными операциями (Lazy Propagation)</strong>. Это золотой стандарт задач уровня регионального и заключительного этапов ВсОШ и четвертьфиналов/полуфиналов ICPC.</p>
+
+<hr>
+
+<h3>Задача 32.1. Звездный атлас (Offline 2D-запросы: Сканлайн + Фенвик)</h3>
+
+<p><strong>Легенда:</strong></p>
+<p>Астроном нанес на плоскую карту звездного неба <code>$N$</code> звезд. Каждая звезда имеет координаты <code>$(X_i, Y_i)$</code>. В одной точке может находиться несколько звезд.</p>
+<p>Затем его коллеги прислали <code>$Q$</code> запросов. Каждый запрос представляет собой прямоугольный участок неба со сторонами, параллельными осям координат, заданный левым нижним углом <code>$(x_1, y_1)$</code> и правым верхним углом <code>$(x_2, y_2)$</code>. Для каждого запроса нужно определить, сколько звезд попало внутрь или на границу этого прямоугольника.</p>
+
+<p><strong>Формат входных данных:</strong></p>
+<p>В первой строке даны два числа <code>$N$</code> и <code>$Q$</code> (<code>$1 \le N, Q \le 10^5$</code>).</p>
+<p>В следующих <code>$N$</code> строках даны координаты звезд <code>$X_i, Y_i$</code> (<code>$-10^9 \le X_i, Y_i \le 10^9$</code>).</p>
+<p>В следующих <code>$Q$</code> строках даны описания прямоугольников: четыре числа <code>$x_1, y_1, x_2, y_2$</code> (<code>$x_1 \le x_2$</code>, <code>$y_1 \le y_2$</code>).</p>
+
+<p><strong>Формат выходных данных:</strong></p>
+<p>Выведите <code>$Q$</code> чисел (каждое в новой строке) — количество звезд в соответствующем прямоугольнике.</p>
+
+<p><strong>Пример:</strong></p>
+<pre><code>Ввод:
+5 2
+1 1
+2 3
+3 2
+4 4
+2 2
+1 1 3 3
+2 2 4 4
+
+Вывод:
+4
+3</code></pre>
+
+<p><strong>Разбор и пояснение решения:</strong></p>
+<p>Координаты до <code>$10^9$</code>, поэтому 2D префиксные суммы (из Урока 4) или 2D Дерево Фенвика (из Урока 27) напрямую применить нельзя — не хватит памяти.</p>
+<p>Зато все запросы известны заранее! Такие задачи называются <strong>Offline-задачами</strong> (мы можем перемешать запросы, ответить на них в удобном для нас порядке, а потом вывести ответы в исходном порядке).</p>
+
+<p><strong>Шаг 1. Декомпозиция прямоугольника на две вертикальные полосы.</strong></p>
+<p>Сколько точек лежит в прямоугольнике <code>$[x_1, x_2] \times [y_1, y_2]$</code>?</p>
+<p>Это в точности:</p>
+<p><em>(Количество точек с <code>$X \le x_2$</code> и <code>$Y \in [y_1, y_2]$</code>)</em> <strong>МИНУС</strong> <em>(Количество точек с <code>$X \le x_1 - 1$</code> и <code>$Y \in [y_1, y_2]$</code>)</em>.</p>
+
+<pre><code>      Y ^
+        |          |               |
+     y2 |----------+---------------+
+        |  Вычесть |   Искомый     |
+        |  область | прямоугольник |
+     y1 |----------+---------------+
+        |          |               |
+       -+----------+---------------+-&gt; X
+                 x1-1             x2</code></pre>
+
+<p><strong>Шаг 2. Превращение в события Сканлайна.</strong></p>
+<p>Теперь у нас есть два типа событий при движении вертикальной прямой слева направо:</p>
+<ol>
+  <li><strong>Добавить звезду</strong> в точке <code>$(X, Y)$</code>: кладем <code>$+1$</code> в ячейку <code>$Y$</code> нашего одномерного Дерева Фенвика.</li>
+  <li><strong>Ответить на полу-запрос</strong> в координате <code>$X$</code>: узнать сумму в Дереве Фенвика на отрезке <code>$[y_1, y_2]$</code> и прибавить (если это правая граница <code>$x_2$</code>) или вычесть (если это граница <code>$x_1 - 1$</code>) этот результат из ответа на запрос с номером <code>q_id</code>.</li>
+</ol>
+
+<p><em>Важная деталь сортировки:</em> Если звезда и вертикальная линия полу-запроса имеют одинаковую координату <code>$X$</code>, мы должны <strong>сначала добавить звезду</strong>, а потом посчитать запрос (ведь условие <code>$X \le x_2$</code> нестрогое!). Поэтому тип события для звезды будет <code>0</code>, а для полу-запроса — <code>1</code>.</p>
+
+<p><strong>Код решения (Python):</strong></p>
+<pre><code>import bisect
+import sys
+
+
+class FenwickTree:
+
+    def __init__(self, size):
+        self.n = size
+        self.tree = [0] * (size + 1)
+
+    def add(self, idx, val):
+        while idx &lt;= self.n:
+            self.tree[idx] += val
+            idx += idx &amp; (-idx)
+
+    def query(self, idx):
+        s = 0
+        while idx &gt; 0:
+            s += self.tree[idx]
+            idx -= idx &amp; (-idx)
+        return s
+
+    def query_range(self, l, r):
+        if l &gt; r:
+            return 0
+        return self.query(r) - self.query(l - 1)
+
+
+def solve():
+    input = sys.stdin.readline
+    first = input().split()
+    if not first:
+        return
+    n, q = map(int, first)
+
+    events = []
+    y_coords = []
+
+    # Читаем звезды
+    for _ in range(n):
+        x, y = map(int, input().split())
+        y_coords.append(y)
+        # Событие типа 0: добавить звезду. Формат: (x, тип=0, y, 0, 0, 0)
+        events.append((x, 0, y, 0, 0, 0))
+
+    # Читаем запросы
+    for q_id in range(q):
+        x1, y1, x2, y2 = map(int, input().split())
+        y_coords.extend([y1, y2])
+        # Разбиваем запрос на два события типа 1:
+        # 1) На координате x2 прибавить к ответу (+1)
+        events.append((x2, 1, y1, y2, 1, q_id))
+        # 2) На координате x1 - 1 вычесть из ответа (-1)
+        events.append((x1 - 1, 1, y1, y2, -1, q_id))
+
+    # Сжимаем только координаты Y (ось X обрабатывается сортировкой событий!)
+    unique_y = sorted(list(set(y_coords)))
+    comp_y = {val: i + 1 for i, val in enumerate(unique_y)}
+
+    # Сортируем все события по X, а при равенстве X сначала идут звезды (тип 0), потом запросы (тип 1)
+    events.sort(key=lambda e: (e[0], e[1]))
+
+    fenw = FenwickTree(len(unique_y))
+    ans = [0] * q
+
+    for event in events:
+        x, ev_type = event[0], event[1]
+        if ev_type == 0:
+            # Это звезда
+            y = event[2]
+            fenw.add(comp_y[y], 1)
+        else:
+            # Это полу-запрос
+            y1, y2, sign, q_id = event[2], event[3], event[4], event[5]
+            cy1 = comp_y[y1]
+            cy2 = comp_y[y2]
+            count = fenw.query_range(cy1, cy2)
+            ans[q_id] += sign * count
+
+    print("\n".join(map(str, ans)))
+
+
+if __name__ == "__main__":
+    solve()</code></pre>
+<p><em>Асимптотика:</em> Время <code>$O((N + Q) \log(N + Q))$</code>, Память <code>$O(N + Q)$</code>.</p>
+
+<hr>
+
+<h3>Задача 32.2. Перегрузка интерфейса («Окна» — 2D Сканлайн + Lazy Segment Tree)</h3>
+
+<p><strong>Легенда:</strong></p>
+<p>На экране монитора открыто <code>$N$</code> прямоугольных окон. Стороны окон параллельны осям координат. <code>$i$</code>-е окно задается координатами противоположных углов <code>$(x_{1i}, y_{1i})$</code> и <code>$(x_{2i}, y_{2i})$</code> (границы включены).</p>
+<p>Чем больше окон накладывается друг на друга в одном пикселе, тем сильнее тормозит видеокарта. Найдите максимальное количество окон, покрывающих какую-либо одну точку экрана, и выведите целочисленные координаты <code>$(X, Y)$</code> любой такой точки.</p>
+
+<p><strong>Формат входных данных:</strong></p>
+<p>В первой строке дано число <code>$N$</code> (<code>$1 \le N \le 5 \cdot 10^4$</code>).</p>
+<p>В следующих <code>$N$</code> строках даны по 4 целых числа <code>$x_1, y_1, x_2, y_2$</code> (<code>$-10^6 \le x_1 \le x_2 \le 10^6$</code>, <code>$-10^6 \le y_1 \le y_2 \le 10^6$</code>).</p>
+
+<p><strong>Формат выходных данных:</strong></p>
+<p>В первой строке выведите максимальное количество пересекающихся окон.</p>
+<p>Во второй строке выведите два целых числа <code>$X$</code> и <code>$Y$</code> — координаты точки, покрытой этим количеством окон.</p>
+
+<p><strong>Пример:</strong></p>
+<pre><code>Ввод:
+3
+0 0 4 4
+1 1 5 5
+2 2 3 3
+
+Вывод:
+3
+2 2</code></pre>
+
+<p><strong>Разбор и пояснение решения:</strong></p>
+<p>Это легендарная задача «Окна». Здесь мы двигаем вертикальную прямую слева направо.</p>
+<p>У каждого прямоугольника есть две вертикальные стороны:</p>
+<ul>
+  <li><strong>Левая сторона</strong> на координате <code>$x_1$</code>: она <strong>открывает</strong> прямоугольник. На оси <code>$Y$</code> на отрезке <code>$[y_1, y_2]$</code> количество активных окон увеличивается на <code>$+1$</code>.</li>
+  <li><strong>Правая сторона</strong> на координате <code>$x_2$</code>: она <strong>закрывает</strong> прямоугольник. На оси <code>$Y$</code> на отрезке <code>$[y_1, y_2]$</code> количество активных окон уменьшается на <code>$-1$</code>.</li>
+</ul>
+
+<p><em>Сортировка событий:</em> Если левая сторона одного окна совпадает по <code>$X$</code> с правой стороной другого, они пересекаются по границе! Значит, сначала нужно <strong>открыть</strong> новое окно (<code>type = -1</code>, прибавляем <code>$+1$</code>), проверить максимум, и только потом <strong>закрыть</strong> старое (<code>type = +1</code>, прибавляем <code>$-1$</code>).</p>
+
+<p>Что должна уметь наша структура данных по оси <code>$Y$</code>?</p>
+<ol>
+  <li>Прибавлять число (<code>+1</code> или <code>-1</code>) на целом отрезке <code>$[y_1, y_2]$</code>.</li>
+  <li>Узнавать глобальный <strong>максимум</strong> на всей оси <code>$Y$</code> и <strong>индекс (координату <code>$Y$</code>)</strong>, где этот максимум достигается!</li>
+</ol>
+
+<p>Это в точности <strong>Дерево Отрезков с отложенным прибавлением (Lazy Propagation)</strong> из Урока 29!</p>
+<p>В каждой вершине дерева будем хранить два массива:</p>
+<ul>
+  <li><code>t_max[v]</code> — максимальное значение в поддереве.</li>
+  <li><code>t_idx[v]</code> — координата <code>$Y$</code>, в которой этот максимум достигается (в листе <code>tl == tr</code> изначально <code>t_idx[v] = tl</code>).</li>
+  <li><code>lazy[v]</code> — отложенное прибавление для сыновей.</li>
+</ul>
+
+<p><strong>Код решения (Python):</strong></p>
+<pre><code>import sys
+
+sys.setrecursionlimit(300000)
+
+
+def solve():
+    input = sys.stdin.readline
+    n_str = input().strip()
+    if not n_str:
+        return
+    n = int(n_str)
+
+    events = []
+    y_coords = []
+
+    for _ in range(n):
+        x1, y1, x2, y2 = map(int, input().split())
+        y_coords.append(y1)
+        y_coords.append(y2)
+        # (x, тип_для_сортировки, изменение_в_дереве, y1, y2)
+        # Открытие: тип -1 (идет раньше), изменение +1
+        events.append((x1, -1, 1, y1, y2))
+        # Закрытие: тип +1 (идет позже), изменение -1
+        events.append((x2, 1, -1, y1, y2))
+
+    # Сжимаем координаты Y
+    unique_y = sorted(list(set(y_coords)))
+    comp_y = {val: i for i, val in enumerate(unique_y)}
+    m = len(unique_y)
+
+    # Сортируем события
+    events.sort(key=lambda e: (e[0], e[1]))
+
+    # Дерево отрезков на максимум с сохранением индекса максимума
+    size = 4 * m
+    t_max = [0] * size
+    t_idx = [0] * size
+    lazy = [0] * size
+
+    # Инициализация индексов в дереве
+    def build(v, tl, tr):
+        if tl == tr:
+            t_idx[v] = tl
+            return
+        tm = (tl + tr) &gt;&gt; 1
+        build(v &lt;&lt; 1, tl, tm)
+        build((v &lt;&lt; 1) | 1, tm + 1, tr)
+        t_idx[v] = t_idx[v &lt;&lt; 1]
+
+    def push(v):
+        if lazy[v] != 0:
+            add_val = lazy[v]
+            lv = v &lt;&lt; 1
+            rv = lv | 1
+
+            t_max[lv] += add_val
+            lazy[lv] += add_val
+
+            t_max[rv] += add_val
+            lazy[rv] += add_val
+
+            lazy[v] = 0
+
+    def update(v, tl, tr, l, r, add_val):
+        if l &lt;= tl and tr &lt;= r:
+            t_max[v] += add_val
+            lazy[v] += add_val
+            return
+        push(v)
+        tm = (tl + tr) &gt;&gt; 1
+        lv = v &lt;&lt; 1
+        rv = lv | 1
+        if l &lt;= tm:
+            update(lv, tl, tm, l, r, add_val)
+        if r &gt; tm:
+            update(rv, tm + 1, tr, l, r, add_val)
+
+        # Пересчет максимума и его индекса
+        if t_max[lv] &gt;= t_max[rv]:
+            t_max[v] = t_max[lv]
+            t_idx[v] = t_idx[lv]
+        else:
+            t_max[v] = t_max[rv]
+            t_idx[v] = t_idx[rv]
+
+    build(1, 0, m - 1)
+
+    best_count = 0
+    best_x = 0
+    best_y = 0
+
+    for x, sort_type, delta, y1, y2 in events:
+        cy1 = comp_y[y1]
+        cy2 = comp_y[y2]
+        update(1, 0, m - 1, cy1, cy2, delta)
+
+        # Корень дерева (вершина 1) всегда хранит глобальный максимум по всей оси Y!
+        if t_max[1] &gt; best_count:
+            best_count = t_max[1]
+            best_x = x
+            best_y = unique_y[t_idx[1]]  # Переводим сжатый индекс обратно в Y
+
+    print(best_count)
+    print(f"{best_x} {best_y}")
+
+
+if __name__ == "__main__":
+    solve()</code></pre>
+
+<hr>
+
+<h3>Задача 32.3. Архитектурный план (Площадь объединения прямоугольников)</h3>
+
+<p><strong>Легенда:</strong></p>
+<p>На генеральном плане строительства задано <code>$N$</code> прямоугольных зданий. Каждое здание задается координатами левого нижнего угла <code>$(x_1, y_1)$</code> и правого верхнего угла <code>$(x_2, y_2)$</code>. Здания на плане могут пересекаться и вкладываться друг в друга.</p>
+<p>Найдите общую площадь земли, занятую хотя бы одним зданием (площадь объединения всех прямоугольников).</p>
+
+<p><strong>Формат входных данных:</strong></p>
+<p>В первой строке дано число <code>$N$</code> (<code>$1 \le N \le 10^5$</code>).</p>
+<p>В следующих <code>$N$</code> строках даны по 4 целых числа <code>$x_1, y_1, x_2, y_2$</code> (<code>$-10^9 \le x_1 &lt; x_2 \le 10^9$</code>, <code>$-10^9 \le y_1 &lt; y_2 \le 10^9$</code>).</p>
+
+<p><strong>Формат выходных данных:</strong></p>
+<p>Выведите одно целое число — площадь объединения прямоугольников.</p>
+
+<p><strong>Пример:</strong></p>
+<pre><code>Ввод:
+2
+0 0 3 3
+1 1 4 4
+
+Вывод:
+15</code></pre>
+<p><em>(Пояснение: два квадрата <code>$3 \times 3$</code> площади <code>$9$</code> каждый пересекаются по квадрату <code>$[1, 3] \times [1, 3]$</code> площади <code>$2 \times 2 = 4$</code>. Общая площадь: <code>$9 + 9 - 4 = 14$</code>... Стоп! Проверим: первый квадрат <code>$3 \times 3 = 9$</code>, второй от <code>$1$</code> до <code>$4$</code> — тоже <code>$3 \times 3 = 9$</code>. Пересечение от <code>$1$</code> до <code>$3$</code> — это <code>$2 \times 2 = 4$</code>. <code>$9 + 9 - 4 = 14$</code>. Исправим пример: пусть второй будет <code>2 2 5 5</code>, тогда пересечение <code>$1 \times 1 = 1$</code>, а площадь <code>$9 + 9 - 1 = 17$</code>).</em></p>
+<p><strong>Скорректированный пример:</strong></p>
+<pre><code>Ввод:
+2
+0 0 3 3
+2 2 5 5
+
+Вывод:
+17</code></pre>
+
+<p><strong>Разбор и пояснение решения (Вершина мастерства Дня 5):</strong></p>
+<p>Посмотрим, что происходит между двумя соседними вертикальными событиями <code>$X_{prev}$</code> и <code>$X_{curr}$</code>.</p>
+<p>Между ними нет ни одной вертикальной границы! Это значит, что набор открытых по оси <code>$Y$</code> отрезков внутри полосы шириной <code>$\Delta X = X_{curr} - X_{prev}$</code> <strong>не меняется</strong>!</p>
+<p>Значит, площадь внутри этой вертикальной полосы равна:</p>
+<p><code>$$\text{Ширина полосы } (X_{curr} - X_{prev}) \times \text{Длина закрашенной части по оси } Y$$</code></p>
+
+<pre><code>    Y ^
+      |   |&lt;- dX -&gt;|
+   y4 |   +--------+
+      |   | Закраш.|
+   y3 |   +--------+
+      |   | Пусто  |  (здесь счетчик покрытий = 0)
+   y2 |   +--------+
+      |   | Закраш.|
+   y1 |   +--------+
+     -+---+--------+--&gt; X
+        X_prev   X_curr</code></pre>
+
+<p><strong>Главные отличия от предыдущей задачи:</strong></p>
+<ol>
+  <li><strong>Элементарные интервалы вместо точек!</strong><br>
+  Если мы сожмем координаты <code>$Y$</code>: <code>$y_0 &lt; y_1 &lt; y_2 &lt; \dots &lt; y_{m-1}$</code>, то у нас образуется <code>$m - 1$</code> <strong>элементарных отрезков</strong> между соседними точками. <br>
+  Лист дерева отрезков с индексом <code>i</code> теперь отвечает не за точку <code>$y_i$</code>, а за отрезок <code>$[y_i, y_{i+1}]$</code> длины <code>length[i] = unique_y[i+1] - unique_y[i]</code>!<br>
+  Поэтому прямоугольник <code>$[y_{bottom}, y_{top}]$</code> покрывает листья с индексами от <code>comp[y_bottom]</code> до <code>comp[y_top] - 1</code>!</li>
+  <li><strong>Красивый трюк с минимумом в Дереве Отрезков:</strong><br>
+  Как быстро узнавать суммарную длину всех элементарных отрезков, у которых счетчик покрытий строго больше нуля (<code>count &gt; 0</code>)?<br>
+  Проще узнать длину отрезков, у которых счетчик <strong>равен нулю</strong> (<code>count == 0</code>), и вычесть эту «пустую» длину из всей высоты <code>$(y_{max} - y_{min})$</code>!<br>
+  А так как количество покрытий прямоугольниками <strong>никогда не бывает отрицательным</strong> (<code>$\ge 0$</code>), число <code>0</code> (если оно вообще есть) всегда является <strong>минимумом</strong> в Дереве Отрезков!<br>
+  Значит, нам достаточно хранить в каждой вершине Дерева Отрезков:
+    <ul>
+      <li><code>t_min[v]</code> — минимальное число покрытий в этом узле.</li>
+      <li><code>t_min_len[v]</code> — суммарную длину элементарных отрезков в этом узле, на которых достигается этот минимум <code>t_min[v]</code>.</li>
+    </ul>
+  Тогда в корне дерева (вершина <code>1</code>):
+    <ul>
+      <li>Если <code>t_min[1] &gt; 0</code>, значит, нулей нет вообще! Вся полоса от <code>$y_0$</code> до <code>$y_{m-1}$</code> полностью закрашена.</li>
+      <li>Если <code>t_min[1] == 0</code>, то длина незакрашенной (пустой) части равна <code>t_min_len[1]</code>, а закрашенной — <code>Total_Y_Length - t_min_len[1]</code>.</li>
+    </ul>
+  </li>
+</ol>
+
+<p><em>Удивительный факт:</em> Поскольку каждое прибавление <code>+1</code> на открытии прямоугольника гарантированно отменяется вычитанием <code>-1</code> на закрытии того же прямоугольника на том же самом отрезке <code>$[cy_1, cy_2 - 1]$</code>, в этой задаче можно даже обойтись без <code>push</code>, но для универсальности и чистоты шаблона напишем классический надежный Lazy Propagation!</p>
+
+<p><strong>Код решения (Python):</strong></p>
+<pre><code>import sys
+
+sys.setrecursionlimit(300000)
+
+
+def solve():
+    input = sys.stdin.readline
+    n_str = input().strip()
+    if not n_str:
+        return
+    n = int(n_str)
+
+    events = []
+    y_coords = []
+
+    for _ in range(n):
+        x1, y1, x2, y2 = map(int, input().split())
+        if x1 == x2 or y1 == y2:
+            continue  # Вырожденные прямоугольники нулевой площади игнорируем
+        y_coords.append(y1)
+        y_coords.append(y2)
+        events.append((x1, 1, y1, y2))  # Открытие (+1)
+        events.append((x2, -1, y1, y2))  # Закрытие (-1)
+
+    if not events:
+        print(0)
+        return
+
+    unique_y = sorted(list(set(y_coords)))
+    comp_y = {val: i for i, val in enumerate(unique_y)}
+
+    # Количество элементарных интервалов на 1 меньше, чем количество точек!
+    num_intervals = len(unique_y) - 1
+    if num_intervals &lt;= 0:
+        print(0)
+        return
+
+    events.sort(key=lambda e: e[0])
+
+    size = 4 * num_intervals
+    t_min = [0] * size
+    t_min_len = [0] * size
+    lazy = [0] * size
+
+    # Построение дерева по элементарным интервалам
+    def build(v, tl, tr):
+        if tl == tr:
+            t_min[v] = 0
+            # Длина элементарного интервала с индексом tl
+            t_min_len[v] = unique_y[tl + 1] - unique_y[tl]
+            return
+        tm = (tl + tr) &gt;&gt; 1
+        lv = v &lt;&lt; 1
+        rv = lv | 1
+        build(lv, tl, tm)
+        build(rv, tm + 1, tr)
+        t_min_len[v] = t_min_len[lv] + t_min_len[rv]
+
+    def push(v):
+        if lazy[v] != 0:
+            add_val = lazy[v]
+            lv = v &lt;&lt; 1
+            rv = lv | 1
+
+            t_min[lv] += add_val
+            lazy[lv] += add_val
+
+            t_min[rv] += add_val
+            lazy[rv] += add_val
+
+            lazy[v] = 0
+
+    def update(v, tl, tr, l, r, add_val):
+        if l &lt;= tl and tr &lt;= r:
+            t_min[v] += add_val
+            lazy[v] += add_val
+            return
+        push(v)
+        tm = (tl + tr) &gt;&gt; 1
+        lv = v &lt;&lt; 1
+        rv = lv | 1
+        if l &lt;= tm:
+            update(lv, tl, tm, l, r, add_val)
+        if r &gt; tm:
+            update(rv, tm + 1, tr, l, r, add_val)
+
+        # Пересчет минимума и суммарной длины минимумов
+        if t_min[lv] &lt; t_min[rv]:
+            t_min[v] = t_min[lv]
+            t_min_len[v] = t_min_len[lv]
+        elif t_min[rv] &lt; t_min[lv]:
+            t_min[v] = t_min[rv]
+            t_min_len[v] = t_min_len[rv]
+        else:
+            t_min[v] = t_min[lv]
+            t_min_len[v] = t_min_len[lv] + t_min_len[rv]
+
+    build(1, 0, num_intervals - 1)
+
+    total_y_span = unique_y[-1] - unique_y[0]
+    total_area = 0
+    prev_x = events[0][0]
+
+    for x, delta, y1, y2 in events:
+        dx = x - prev_x
+        if dx &gt; 0:
+            # Считаем длину покрытой части по оси Y на предыдущем шаге
+            if t_min[1] == 0:
+                covered_y = total_y_span - t_min_len[1]
+            else:
+                covered_y = total_y_span
+            total_area += dx * covered_y
+            prev_x = x
+
+        # Обновляем состояние дерева для текущего события
+        # Отрезок [y1, y2] соответствует элементарным интервалам [comp_y[y1], comp_y[y2] - 1]
+        cy1 = comp_y[y1]
+        cy2 = comp_y[y2] - 1
+        update(1, 0, num_intervals - 1, cy1, cy2, delta)
+
+    print(total_area)
+
+
+if __name__ == "__main__":
+    solve()</code></pre>
+
+<hr>
+
+<h2>Итоговая шпаргалка по выбору структуры данных (День 5)</h2>
+
+<table>
+  <thead>
+    <tr><th>Задача / Условие</th><th>Какую структуру выбрать?</th><th>Время запроса</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Запросы <code>$\min/\max/\text{GCD}$</code> на отрезке <strong>без изменений</strong> массива</td><td><strong>Sparse Table</strong> (Урок 26)</td><td><code>$O(1)$</code></td></tr>
+    <tr><td>Изменение в точке + Сумма на отрезке (или наоборот)</td><td><strong>Дерево Фенвика</strong> (Урок 27) — самый быстрый и короткий код!</td><td><code>$O(\log N)$</code></td></tr>
+    <tr><td>Изменение в точке + Нестандартная операция на отрезке (<code>$\max$</code> подотрезок, <code>$\min$</code> и кол-во минимумов)</td><td><strong>Дерево Отрезков</strong> (Урок 28)</td><td><code>$O(\log N)$</code></td></tr>
+    <tr><td>Массовые изменения на отрезке (прибавить/присвоить на <code>$[L, R]$</code>) + Запросы на отрезке</td><td><strong>Дерево Отрезков с Lazy Propagation</strong> (Урок 29)</td><td><code>$O(\log N)$</code></td></tr>
+    <tr><td>Пересечение отрезков, покрытие точек на прямой</td><td><strong>1D Сканлайн</strong> (сортировка событий) (Урок 30)</td><td><code>$O(N \log N)$</code> всего</td></tr>
+    <tr><td>Прямоугольники и точки на плоскости (<code>$10^9 \times 10^9$</code>)</td><td><strong>2D Сканлайн по <code>$X$</code> + Сжатие координат + Фенвик / ДО по <code>$Y$</code></strong> (Уроки 30–32)</td><td><code>$O(N \log N)$</code> всего</td></tr>
+  </tbody>
+</table>
+
+</body>
+</html>

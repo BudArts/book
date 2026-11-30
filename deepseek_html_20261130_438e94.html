@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Урок 11 — Сборник олимпиадных задач</title>
+<style>
+  @page {
+    size: A4;
+    margin: 18mm 16mm;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 11.5pt;
+    line-height: 1.5;
+    color: #111;
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 24px;
+    background: #fff;
+  }
+
+  h1 {
+    font-size: 21pt;
+    line-height: 1.2;
+    margin: 0 0 8px;
+    color: #1a3d6d;
+  }
+
+  .subtitle {
+    color: #555;
+    font-size: 11pt;
+    margin: 0 0 26px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid #1a3d6d;
+  }
+
+  .task {
+    margin: 0 0 28px;
+    padding: 0 0 20px;
+    border-bottom: 1px solid #ddd;
+  }
+
+  .task:last-child {
+    border-bottom: 0;
+  }
+
+  h2 {
+    font-size: 15.5pt;
+    line-height: 1.25;
+    margin: 0 0 12px;
+    color: #1a3d6d;
+    page-break-after: avoid;
+  }
+
+  h3 {
+    font-size: 12.5pt;
+    line-height: 1.3;
+    margin: 16px 0 7px;
+    color: #333;
+    page-break-after: avoid;
+  }
+
+  p {
+    margin: 0 0 9px;
+  }
+
+  ul, ol {
+    margin: 0 0 11px 22px;
+    padding-left: 18px;
+  }
+
+  li {
+    margin-bottom: 4px;
+  }
+
+  .constraints {
+    background: #f7f9fc;
+    border: 1px solid #d9e2ef;
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin: 10px 0 12px;
+    font-size: 10.8pt;
+  }
+
+  .constraints p {
+    margin: 0;
+  }
+
+  .samples {
+    display: flex;
+    gap: 14px;
+    margin: 10px 0 12px;
+    page-break-inside: avoid;
+  }
+
+  .sample {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .sample-title {
+    font-size: 10.5pt;
+    font-weight: 600;
+    color: #444;
+    margin: 0 0 4px;
+  }
+
+  pre {
+    background: #f5f5f5;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 9px 11px;
+    margin: 0;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 9.8pt;
+    line-height: 1.35;
+  }
+
+  .note {
+    color: #555;
+    font-size: 10.2pt;
+    font-style: italic;
+    margin: 6px 0 0;
+  }
+
+  .example-block {
+    margin: 12px 0 0;
+    page-break-inside: avoid;
+  }
+
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    background: #f0f0f0;
+    padding: 1px 3px;
+    border-radius: 3px;
+    font-size: 0.95em;
+  }
+
+  @media print {
+    body {
+      padding: 0;
+      max-width: none;
+      font-size: 11pt;
+    }
+
+    pre {
+      overflow: visible;
+    }
+
+    .task {
+      page-break-inside: auto;
+    }
+
+    h2 {
+      page-break-before: auto;
+    }
+
+    .task + .task h2 {
+      page-break-before: always;
+    }
+  }
+</style>
+</head>
+<body>
+
+<h1>Сборник олимпиадных задач</h1>
+<p class="subtitle">Урок 11 — Практикум. Задачи выстроены по нарастающей сложности: от разминки до «Босса», который объединяет темы Первого и Второго дня.</p>
+
+<!-- ЗАДАЧА 1 -->
+<section class="task">
+  <h2>Задача 1. «Мосты между островами»</h2>
+  <p><strong>Тема:</strong> DFS и компоненты связности.</p>
+
+  <h3>Легенда задачи</h3>
+  <p>В островном государстве <code>N</code> городов и <code>M</code> двусторонних дорог. К сожалению, некоторые группы городов оказались на разных островах, и проехать между ними невозможно. Король хочет построить <strong>минимальное количество новых дорог</strong> так, чтобы из любого города страны можно было доехать до любого другого.</p>
+  <p>Помогите королю: посчитайте, сколько дорог нужно построить, и выведите, какие именно города нужно соединить.</p>
+
+  <h3>Формат входных данных</h3>
+  <p>В первой строке даны два числа <code>N</code> и <code>M</code> (<code>1 ≤ N ≤ 10^5</code>, <code>0 ≤ M ≤ 2·10^5</code>) — количество городов и дорог.</p>
+  <p>В следующих <code>M</code> строках даны по два числа <code>u</code> и <code>v</code> (<code>1 ≤ u, v ≤ N</code>) — номера городов, соединенных дорогой.</p>
+
+  <h3>Формат выходных данных</h3>
+  <p>В первой строке выведите число <code>K</code> — минимальное количество новых дорог.</p>
+  <p>В следующих <code>K</code> строках выведите по два числа — номера городов, между которыми нужно построить дорогу. (Если вариантов несколько, выведите любой).</p>
+
+  <h3>Пример</h3>
+  <div class="samples">
+    <div class="sample">
+      <p class="sample-title">Ввод</p>
+      <pre>4 2
+1 2
+3 4</pre>
+    </div>
+    <div class="sample">
+      <p class="sample-title">Вывод</p>
+      <pre>1
+1 3</pre>
+    </div>
+  </div>
+  <p class="note">Пояснение: города 1–2 на одном острове, 3–4 на другом. Достаточно 1 моста, например между городом 1 и 3, или 2 и 4.</p>
+</section>
+
+<!-- ЗАДАЧА 2 -->
+<section class="task">
+  <h2>Задача 2. «Расселение по домикам»</h2>
+  <p><strong>Тема:</strong> проверка на двудольность.</p>
+
+  <h3>Легенда задачи</h3>
+  <p>На олимпиадную смену приехали <code>N</code> учеников. Организаторы знают <code>M</code> пар ребят, которые сильно шумят, если живут вместе. Всех учеников нужно расселить в <strong>два больших домика</strong> (Домик №1 и Домик №2) так, чтобы ни одна шумная пара не оказалась в одном домике.</p>
+  <p>Определите, возможно ли это, и если да — выведите номер домика для каждого ученика.</p>
+
+  <h3>Формат входных данных</h3>
+  <p>В первой строке даны числа <code>N</code> и <code>M</code> (<code>1 ≤ N ≤ 10^5</code>, <code>0 ≤ M ≤ 2·10^5</code>).</p>
+  <p>В следующих <code>M</code> строках даны пары чисел <code>u</code> и <code>v</code> — номера учеников, которых нельзя селить вместе.</p>
+
+  <h3>Формат выходных данных</h3>
+  <p>Если расселить учеников невозможно, выведите одно слово <code>IMPOSSIBLE</code>.</p>
+  <p>Иначе выведите <code>N</code> чисел через пробел (каждое число <code>1</code> или <code>2</code>) — номер домика для 1-го, 2-го, …, <code>N</code>-го ученика.</p>
+
+  <h3>Примеры</h3>
+  <div class="example-block">
+    <p class="sample-title">Пример 1</p>
+    <div class="samples">
+      <div class="sample">
+        <p class="sample-title">Ввод</p>
+        <pre>4 3
+1 2
+1 3
+4 2</pre>
+      </div>
+      <div class="sample">
+        <p class="sample-title">Вывод</p>
+        <pre>1 2 2 1</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="example-block">
+    <p class="sample-title">Пример 2</p>
+    <div class="samples">
+      <div class="sample">
+        <p class="sample-title">Ввод</p>
+        <pre>3 3
+1 2
+2 3
+1 3</pre>
+      </div>
+      <div class="sample">
+        <p class="sample-title">Вывод</p>
+        <pre>IMPOSSIBLE</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ЗАДАЧА 3 -->
+<section class="task">
+  <h2>Задача 3. «Дерево талантов в RPG»</h2>
+  <p><strong>Тема:</strong> топологическая сортировка.</p>
+
+  <h3>Легенда задачи</h3>
+  <p>В новой компьютерной игре есть <code>N</code> умений (скиллов), пронумерованных от <code>1</code> до <code>N</code>. Чтобы изучить некоторые умения, нужно сначала изучить другие. Вам дан список из <code>M</code> правил вида <code>A → B</code>: «Чтобы изучить умение <code>B</code>, нужно сначала изучить умение <code>A</code>».</p>
+  <p>Выведите любой правильный порядок изучения всех <code>N</code> умений, или сообщите, что разработчики игры ошиблись и создали замкнутый круг зависимостей.</p>
+
+  <h3>Формат входных данных</h3>
+  <p>Первая строка: <code>N</code> и <code>M</code> (<code>1 ≤ N ≤ 10^5</code>, <code>0 ≤ M ≤ 2·10^5</code>).</p>
+  <p>Следующие <code>M</code> строк: два числа <code>A</code> и <code>B</code> — сначала нужно изучить <code>A</code>, и только потом <code>B</code>.</p>
+
+  <h3>Формат выходных данных</h3>
+  <p>Выведите <code>N</code> чисел — порядок изучения умений. Если такого порядка не существует (есть цикл), выведите <code>-1</code>.</p>
+
+  <h3>Пример</h3>
+  <div class="samples">
+    <div class="sample">
+      <p class="sample-title">Ввод</p>
+      <pre>4 3
+1 2
+2 3
+4 3</pre>
+    </div>
+    <div class="sample">
+      <p class="sample-title">Вывод</p>
+      <pre>1 4 2 3</pre>
+    </div>
+  </div>
+  <p class="note">Подойдет также <code>4 1 2 3</code> — главное, что 1 раньше 2, а 2 и 4 раньше 3.</p>
+</section>
+
+<!-- ЗАДАЧА 4 -->
+<section class="task">
+  <h2>Задача 4. «Сапер в лабиринте»</h2>
+  <p><strong>Тема:</strong> 0-1 BFS на клетчатом поле.</p>
+
+  <h3>Легенда задачи</h3>
+  <p>Кладоискатель оказался в прямоугольном подземелье размера <code>N × M</code> клеток. Он стартует в левом верхнем углу <code>(1, 1)</code> и хочет добраться до сокровища в правом нижнем углу <code>(N, M)</code>.</p>
+  <p>Перемещаться можно в 4 соседние по стороне клетки (вверх, вниз, влево, вправо).</p>
+  <p>Клетки бывают двух типов:</p>
+  <ul>
+    <li><code>.</code> — свободный коридор (переход в такую клетку бесплатный).</li>
+    <li><code>#</code> — заваленная камнями стена (чтобы пройти в такую клетку, нужно взорвать завал, потратив <strong>1 шашку динамита</strong>).</li>
+  </ul>
+  <p>Какое <strong>минимальное количество шашек динамита</strong> нужно потратить, чтобы дойти от <code>(1, 1)</code> до <code>(N, M)</code>? (Гарантируется, что стартовая и финишная клетки свободны: <code>.</code>).</p>
+
+  <h3>Формат входных данных</h3>
+  <p>Первая строка: два числа <code>N</code> и <code>M</code> (<code>1 ≤ N, M ≤ 1000</code>).</p>
+  <p>Следующие <code>N</code> строк содержат по <code>M</code> символов (<code>.</code> или <code>#</code>) без пробелов — карта подземелья.</p>
+
+  <h3>Формат выходных данных</h3>
+  <p>Выведите одно число — минимальное количество взорванных стен.</p>
+
+  <h3>Примеры</h3>
+  <div class="example-block">
+    <p class="sample-title">Пример 1</p>
+    <div class="samples">
+      <div class="sample">
+        <p class="sample-title">Ввод</p>
+        <pre>3 4
+...#
+.##.
+.#..</pre>
+      </div>
+      <div class="sample">
+        <p class="sample-title">Вывод</p>
+        <pre>0</pre>
+      </div>
+    </div>
+    <p class="note">Пояснение: можно пройти по точкам змейкой <code>(1,1) → (1,2) → (1,3) → (2,3) → (3,3) → (3,4)</code>, ни разу не ломая стену.</p>
+  </div>
+
+  <div class="example-block">
+    <p class="sample-title">Пример 2</p>
+    <div class="samples">
+      <div class="sample">
+        <p class="sample-title">Ввод</p>
+        <pre>3 3
+.#.
+###
+.#.</pre>
+      </div>
+      <div class="sample">
+        <p class="sample-title">Вывод</p>
+        <pre>1</pre>
+      </div>
+    </div>
+    <p class="note">Пояснение: вторая строка полностью перегорожена стеной <code>###</code>, поэтому хотя бы 1 стену взорвать придется.</p>
+  </div>
+</section>
+
+<!-- ЗАДАЧА 5 -->
+<section class="task">
+  <h2>Задача 5. «Дешевый авиаперелет»</h2>
+  <p><strong>Тема:</strong> Дейкстра и восстановление пути.</p>
+
+  <h3>Легенда задачи</h3>
+  <p>Между <code>N</code> городами есть <code>M</code> односторонних авиарейсов. Для каждого рейса известна его цена. Вам нужно добраться из столицы (город <code>1</code>) на курорт (город <code>N</code>), заплатив как можно меньше денег.</p>
+  <p>Выведите минимальную стоимость перелета и сам маршрут (последовательность городов).</p>
+
+  <h3>Формат входных данных</h3>
+  <p>Первая строка: <code>N</code> и <code>M</code> (<code>1 ≤ N ≤ 10^5</code>, <code>0 ≤ M ≤ 2·10^5</code>).</p>
+  <p>Следующие <code>M</code> строк: три числа <code>u</code>, <code>v</code>, <code>w</code> (<code>1 ≤ u, v ≤ N</code>, <code>1 ≤ w ≤ 10^9</code>) — рейс из города <code>u</code> в город <code>v</code> стоимостью <code>w</code> рублей.</p>
+
+  <h3>Формат выходных данных</h3>
+  <p>Если добраться до города <code>N</code> невозможно, выведите <code>-1</code>.</p>
+  <p>Иначе в первой строке выведите минимальную стоимость, а во второй строке — список городов на пути от <code>1</code> до <code>N</code>.</p>
+
+  <h3>Пример</h3>
+  <div class="samples">
+    <div class="sample">
+      <p class="sample-title">Ввод</p>
+      <pre>4 4
+1 2 10
+2 3 5
+1 3 20
+3 4 10</pre>
+    </div>
+    <div class="sample">
+      <p class="sample-title">Вывод</p>
+      <pre>25
+1 2 3 4</pre>
+    </div>
+  </div>
+  <p class="note">Пояснение: прямой рейс <code>1 → 3</code> стоит 20, но с пересадкой <code>1 → 2 → 3</code> выходит 10 + 5 = 15. Плюс <code>3 → 4</code> за 10. Итого 25.</p>
+</section>
+
+<!-- ЗАДАЧА 6 -->
+<section class="task">
+  <h2>Задача 6. СУПЕР-БОСС: «Негабаритный груз»</h2>
+  <p><strong>Темы:</strong> День 1 + День 2: бинарный поиск по ответу + BFS/DFS.</p>
+
+  <h3>Легенда задачи</h3>
+  <p>Вам нужно перевезти как можно более тяжелый груз на грузовике из города <code>1</code> в город <code>N</code>.</p>
+  <p>В стране <code>M</code> двусторонних дорог. На каждой дороге стоит старый мост, у которого есть <strong>ограничение по максимальному весу</strong> <code>W_i</code>: если грузовик весит больше, чем <code>W_i</code>, мост рухнет и проехать по этой дороге нельзя!</p>
+  <p>Определите <strong>максимальный вес грузовика</strong>, который сможет проехать от города <code>1</code> до города <code>N</code>. (Гарантируется, что хотя бы какой-то путь из <code>1</code> в <code>N</code> существует).</p>
+
+  <h3>Формат входных данных</h3>
+  <p>Первая строка: <code>N</code> и <code>M</code> (<code>2 ≤ N ≤ 10^5</code>, <code>1 ≤ M ≤ 2·10^5</code>).</p>
+  <p>Следующие <code>M</code> строк: три числа <code>u</code>, <code>v</code>, <code>w</code> (<code>1 ≤ u, v ≤ N</code>, <code>1 ≤ w ≤ 10^9</code>) — дорога между <code>u</code> и <code>v</code>, выдерживающая вес не более <code>w</code> тонн.</p>
+
+  <h3>Формат выходных данных</h3>
+  <p>Выведите одно число — максимальный возможный вес грузовика.</p>
+
+  <h3>Пример</h3>
+  <div class="samples">
+    <div class="sample">
+      <p class="sample-title">Ввод</p>
+      <pre>4 4
+1 2 10
+2 4 5
+1 3 7
+3 4 8</pre>
+    </div>
+    <div class="sample">
+      <p class="sample-title">Вывод</p>
+      <pre>7</pre>
+    </div>
+  </div>
+  <p class="note">Пояснение: есть два пути из 1 в 4. Путь <code>1 → 2 → 4</code>: мосты выдерживают 10 и 5 тонн, значит, по нему проедет грузовик максимум в 5 тонн. Путь <code>1 → 3 → 4</code>: мосты выдерживают 7 и 8 тонн, по нему проедет грузовик в 7 тонн. Лучший выбор — второй путь, ответ 7.</p>
+</section>
+
+</body>
+</html>

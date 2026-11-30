@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Практикум по сложному ДП — 6 задач</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 11.5pt; line-height: 1.5; color: #111;
+    max-width: 960px; margin: 0 auto; padding: 24px; background: #fff;
+  }
+  h1 {
+    font-size: 22pt; line-height: 1.2; margin: 0 0 8px;
+    color: #1a3d6d;
+  }
+  .subtitle {
+    color: #555; font-size: 11pt; margin: 0 0 26px;
+    padding-bottom: 14px; border-bottom: 2px solid #1a3d6d;
+  }
+  .task {
+    margin: 0 0 30px; padding: 0 0 20px;
+    border-bottom: 1px solid #ddd;
+  }
+  .task:last-child { border-bottom: 0; }
+  h2 {
+    font-size: 16pt; line-height: 1.25; margin: 0 0 6px;
+    color: #1a3d6d; page-break-after: avoid;
+  }
+  .topic {
+    font-style: italic; color: #666; margin: 0 0 14px;
+    font-size: 10.5pt;
+  }
+  h3 {
+    font-size: 13pt; line-height: 1.3; margin: 18px 0 8px;
+    color: #333; page-break-after: avoid;
+  }
+  h4 {
+    font-size: 11.5pt; line-height: 1.3; margin: 14px 0 6px;
+    color: #444; page-break-after: avoid;
+  }
+  p { margin: 0 0 10px; }
+  ul, ol { margin: 0 0 12px 24px; padding-left: 18px; }
+  li { margin-bottom: 4px; }
+  pre {
+    background: #f5f5f5; border: 1px solid #ddd; border-radius: 6px;
+    padding: 10px 12px; overflow-x: auto; white-space: pre-wrap;
+    word-break: break-word; font-family: Consolas, "Courier New", monospace;
+    font-size: 9.6pt; line-height: 1.35; page-break-inside: avoid;
+  }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    background: #f0f0f0; padding: 1px 3px; border-radius: 3px;
+    font-size: 0.95em;
+  }
+  pre code { background: transparent; padding: 0; }
+  blockquote {
+    border-left: 4px solid #999; margin: 12px 0; padding: 8px 12px;
+    background: #fafafa; color: #333;
+  }
+  table {
+    border-collapse: collapse; width: 100%; margin: 12px 0;
+    font-size: 10.5pt; page-break-inside: avoid;
+  }
+  th, td { border: 1px solid #bbb; padding: 6px 8px; vertical-align: top; text-align: left; }
+  th { background: #eee; }
+  .samples { display: flex; gap: 14px; margin: 10px 0 12px; page-break-inside: avoid; }
+  .sample { flex: 1; min-width: 0; }
+  .sample-title { font-size: 10.5pt; font-weight: 600; color: #444; margin: 0 0 4px; }
+  .note { color: #555; font-size: 10.3pt; font-style: italic; margin: 6px 0 0; }
+  .secret {
+    background: #fff8e6; border: 1px solid #e8c56b;
+    border-radius: 6px; padding: 10px 14px; margin: 14px 0;
+    page-break-inside: avoid;
+  }
+  .secret-title {
+    font-weight: 700; color: #8a6300; margin: 0 0 6px;
+    font-size: 11pt;
+  }
+  .solution {
+    background: #f2f8f4; border: 1px solid #b8d9c4;
+    border-radius: 6px; padding: 12px 16px; margin: 14px 0 0;
+  }
+  .solution-title {
+    font-weight: 700; color: #1f5e3a; margin: 0 0 8px;
+    font-size: 11.5pt;
+  }
+  .warning {
+    background: #fdecec; border: 1px solid #e8a0a0;
+    border-radius: 6px; padding: 10px 14px; margin: 12px 0;
+    page-break-inside: avoid;
+  }
+  .warning-title {
+    font-weight: 700; color: #8a2020; margin: 0 0 6px;
+    font-size: 11pt;
+  }
+  .formula {
+    background: #f7f9fc; border: 1px solid #d9e2ef; border-radius: 6px;
+    padding: 8px 12px; margin: 10px 0 12px; font-size: 10.8pt;
+  }
+  .formula p { margin: 0 0 4px; }
+  .formula p:last-child { margin-bottom: 0; }
+  @media print {
+    body { padding: 0; max-width: none; font-size: 11pt; }
+    pre { overflow: visible; }
+    .task { page-break-inside: auto; }
+    .task + .task h2 { page-break-before: always; }
+    .secret, .solution { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Практикум по сложному ДП</h1>
+<p class="subtitle">Сборник из 6 задач для Урока 24. Задачи идут по нарастающей сложности. Для каждой задачи: условие, формат ввода/вывода, примеры, секретные тесты для учителя с ответами, подробный разбор и эталонный код на Python. Дети решают задачи самостоятельно, учитель сверяется по секретным тестам и разбору.</p>
+
+<!-- ============================================= -->
+<!-- ЗАДАЧА 1                                      -->
+<!-- ============================================= -->
+<section class="task">
+  <h2>Задача 1. «Сборы в поход»</h2>
+  <p class="topic">Тема: рюкзак 0/1 с восстановлением ответа.</p>
+
+  <h3>Легенда задачи</h3>
+  <p>Турист собирается в поход. У него есть рюкзак, который выдерживает суммарный вес не более <code>W</code> килограммов, и <code>N</code> предметов. Для каждого предмета известны его вес <code>w[i]</code> и польза <code>c[i]</code> (например, сколько «очков удобства» он даёт в походе).</p>
+  <p>Каждый предмет можно взять не более одного раза (либо кладём, либо не кладём). Нужно выбрать набор предметов так, чтобы:</p>
+  <ul>
+    <li>суммарный вес не превышал <code>W</code>;</li>
+    <li>суммарная польза была максимальной.</li>
+  </ul>
+  <p>Выведите максимальную пользу и список номеров предметов, которые нужно взять.</p>
+
+  <h3>Формат входных данных</h3>
+  <p>Первая строка: <code>N</code> и <code>W</code> (<code>1 ≤ N ≤ 100</code>, <code>1 ≤ W ≤ 10 000</code>).</p>
+  <p>Следующие <code>N</code> строк: <code>w[i]</code> и <code>c[i]</code> (<code>1 ≤ w[i] ≤ W</code>, <code>1 ≤ c[i] ≤ 10^6</code>) — вес и польза <code>i</code>-го предмета.</p>
+
+  <h3>Формат выходных данных</h3>
+  <p>В первой строке — максимальная суммарная польза.</p>
+  <p>Во второй строке — номера предметов, которые нужно взять, в порядке возрастания (через пробел). Если вариантов несколько — любой.</p>
+  <p>Если брать нечего (все предметы не влезают) — во второй строке выведите пустую строку (или 0 предметов).</p>
+
+  <h3>Пример</h3>
+  <div class="samples">
+    <div class="sample">
+      <p class="sample-title">Ввод</p>
+      <pre>4 10
+5 10
+4 40
+6 30
+3 50</pre>
+    </div>
+    <div class="sample">
+      <p class="sample-title">Вывод</p>
+      <pre>90
+2 4</pre>
+    </div>
+  </div>
+  <p class="note">Пояснение: берём предметы 2 (вес 4, польза 40) и 4 (вес 3, польза 50). Суммарный вес 7 ≤ 10, суммарная польза 90. Альтернатива: 1 + 4 (вес 8, польза 60) — хуже.</p>
+
+  <div class="secret">
+    <p class="secret-title">🔒 Секретные тесты для учителя</p>
+    <p><strong>Тест А (жадность по «цена/вес» даёт неверный ответ):</strong></p>
+    <pre>3 10
+6 30
+5 28
+5 28</pre>
+    <p><strong>Правильный ответ:</strong></p>
+    <pre>56
+2 3</pre>
+    <p class="note">Жадность по цене за килограмм сначала взяла бы предмет 1 (30/6 = 5 за кг), а затем уже ничего не влезло бы (остаток 4). Правильный DP берёт 2 и 3 (28/5 = 5.6 за кг, вес 10, польза 56). Классический тест, на котором падает жадный алгоритм.</p>
+
+    <p><strong>Тест Б (ничего не влезает):</strong></p>
+    <pre>2 3
+5 100
+4 200</pre>
+    <p><strong>Правильный ответ:</strong></p>
+    <pre>0
+</pre>
+    <p class="note">Проверяет, что дети корректно обрабатывают случай, когда ни один предмет не влезает.</p>
+  </div>
+
+  <div class="solution">
+    <p class="solution-title">Подробный разбор решения</p>
+    <p><strong>Состояние.</strong> <code>dp[i][j]</code> — максимальная польза, которую можно набрать из первых <code>i</code> предметов при грузоподъёмности ровно <code>j</code>.</p>
+    <p><strong>Переход.</strong> Для предмета <code>i</code> у нас два варианта:</p>
+    <ul>
+      <li>Не берём: <code>dp[i][j] = dp[i−1][j]</code>.</li>
+      <li>Берём (если <code>w[i] ≤ j</code>): <code>dp[i][j] = max(dp[i][j], dp[i−1][j − w[i]] + c[i])</code>.</li>
+    </ul>
+    <p><strong>База.</strong> <code>dp[0][j] = 0</code> для всех <code>j</code>.</p>
+    <p><strong>Ответ.</strong> <code>dp[N][W]</code>.</p>
+    <p><strong>Восстановление.</strong> Идём с конца: <code>i = N</code>, <code>j = W</code>. Если <code>dp[i][j] == dp[i−1][j]</code> — предмет <code>i</code> не взят, переходим в <code>(i−1, j)</code>. Иначе — взят, добавляем <code>i</code> в ответ и переходим в <code>(i−1, j − w[i])</code>. В конце переворачиваем список.</p>
+    <p><strong>Сложность.</strong> <code>O(N · W)</code> по времени и памяти. Для <code>N = 100</code>, <code>W = 10 000</code> это <code>10^6</code> — быстро.</p>
+
+    <div class="warning">
+      <p class="warning-title">⚠️ Про 1D-оптимизацию памяти</p>
+      <p>Если память ограничена, можно хранить только одну строку <code>dp[0..W]</code>. Но тогда <strong>обязательно</strong> идти по <code>j</code> <em>справа налево</em> (<code>for j in range(W, w[i]-1, -1)</code>). Если пойти слева направо — предмет <code>i</code> будет взят несколько раз, и ответ сломается. Но для восстановления ответа нам нужна полная таблица, поэтому в этой задаче мы оставляем 2D-версию.</p>
+    </div>
+  </div>
+
+  <h3>Эталонный код на Python</h3>
+  <pre><code>def solve():
+    n, W = map(int, input().split())
+    w = [0] * (n + 1)
+    c = [0] * (n + 1)
+    for i in range(1, n + 1):
+        w[i], c[i] = map(int, input().split())
+
+    # dp[i][j] — макс. польза из первых i предметов при вместимости j
+    dp = [[0] * (W + 1) for _ in range(n + 1)]
+    for i in range(1, n + 1):
+        for j in range(W + 1):
+            dp[i][j] = dp[i - 1][j]
+            if w[i] &lt;= j:
+                candidate = dp[i - 1][j - w[i]] + c[i]
+                if candidate &gt; dp[i][j]:
+                    dp[i][j] = candidate
+
+    # Восстановление ответа
+    taken = []
+    j = W
+    for i in range(n, 0, -1):
+        if dp[i][j] != dp[i - 1][j]:
+            taken.append(i)
+            j -= w[i]
+    taken.reverse()
+
+    print(dp[n][W])
+    print(*taken)
+
+
+solve()</code></pre>
+</section>
+
+<!-- ============================================= -->
+<!-- ЗАДАЧА 2                                      -->
+<!-- ============================================= -->
+<section class="task">
+  <h2>Задача 2. «Общие буквы»</h2>
+  <p class="topic">Тема: наибольшая общая подпоследовательность (LCS).</p>
+
+  <h3>Легенда задачи</h3>
+  <p>Даны две строки <code>s</code> и <code>t</code> из маленьких латинских букв. Найдите их <strong>наибольшую общую подпоследовательность</strong> (LCS — Longest Common Subsequence).</p>
+  <p>Подпоследовательность — это строка, которую можно получить из исходной удалением части символов <em>без изменения порядка оставшихся</em>. Например, у строки <code>"abcbdab"</code> есть подпоследовательности <code>"acd"</code>, <code>"bca"</code>, <code>"bb"</code>, <code>"abcbdab"</code> и т.д.</p>
+  <p>Нужно найти самую длинную строку, которая одновременно является подпоследовательностью и <code>s</code>, и <code>t</code>.</p>
+
+  <h3>Формат входных данных</h3>
+  <p>Две строки <code>s</code> и <code>t</code>, каждая длиной от <code>1</code> до <code>2000</code> символов, только маленькие латинские буквы.</p>
+
+  <h3>Формат выходных данных</h3>
+  <p>В первой строке — длина LCS.</p>
+  <p>Во второй строке — сама LCS. Если вариантов несколько — любой.</p>
+  <p>Если общих символов нет — во второй строке выведите пустую строку (длина 0).</p>
+
+  <h3>Примеры</h3>
+  <div class="samples">
+    <div class="sample">
+      <p class="sample-title">Ввод</p>
+      <pre>abcbdab
+bdcaba</pre>
+    </div>
+    <div class="sample">
+      <p class="sample-title">Вывод</p>
+      <pre>4
+bcba</pre>
+    </div>
+  </div>
+  <p class="note">Пояснение: <code>"bcba"</code> — общая подпоследовательность длины 4. Другие варианты: <code>"bdab"</code>, <code>"bcab"</code> — тоже длины 4.</p>
+
+  <div class="secret">
+    <p class="secret-title">🔒 Секретные тесты для учителя</p>
+    <p><strong>Тест А (нет общих символов):</strong></p>
+    <pre>abc
+def</pre>
+    <p><strong>Правильный ответ:</strong></p>
+    <pre>0</pre>
+    <p class="note">Проверяет, что при отсутствии общих символов дети не выводят мусор.</p>
+
+    <p><strong>Тест Б (одна строка — подпоследовательность другой):</strong></p>
+    <pre>abc
+abcdef</pre>
+    <p><strong>Правильный ответ:</strong></p>
+    <pre>3
+abc</pre>
+    <p class="note">Классический тест на восстановление: LCS целиком совпадает с короткой строкой.</p>
+  </div>
+
+  <div class="solution">
+    <p class="solution-title">Подробный разбор решения</p>
+    <p><strong>Состояние.</strong> <code>dp[i][j]</code> — длина LCS для префиксов <code>s[1..i]</code> и <code>t[1..j]</code>.</p>
+    <p><strong>Переход.</strong> Смотрим на последние символы префиксов:</p>
+    <ul>
+      <li>Если <code>s[i] == t[j]</code> — эти символы можно взять в ответ и «добавить» к LCS предыдущих префиксов: <code>dp[i][j] = dp[i−1][j−1] + 1</code>.</li>
+      <li>Иначе — один из последних символов «лишний», берём лучший из двух вариантов: <code>dp[i][j] = max(dp[i−1][j], dp[i][j−1])</code>.</li>
+    </ul>
+    <p><strong>База.</strong> <code>dp[0][j] = 0</code>, <code>dp[i][0] = 0</code>.</p>
+    <p><strong>Ответ.</strong> <code>dp[N][M]</code>.</p>
+    <p><strong>Восстановление.</strong> Идём с конца <code>(i = N, j = M)</code>:</p>
+    <ul>
+      <li>Если <code>s[i] == t[j]</code> — добавляем символ к ответу и идём в <code>(i−1, j−1)</code>.</li>
+      <li>Иначе — идём туда, где значение <code>dp</code> больше: если <code>dp[i−1][j] &gt;= dp[i][j−1]</code> — в <code>(i−1, j)</code>, иначе в <code>(i, j−1)</code>.</li>
+    </ul>
+    <p>В конце переворачиваем собранную строку.</p>
+    <p><strong>Сложность.</strong> <code>O(N · M)</code> по времени и памяти. Для <code>2000 × 2000</code> это 4 миллиона — быстро.</p>
+  </div>
+
+  <h3>Эталонный код на Python</h3>
+  <pre><code>def lcs(s, t):
+    n, m = len(s), len(t)
+    dp = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            if s[i - 1] == t[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1] + 1
+            else:
+                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])
+
+    # Восстановление ответа
+    result = []
+    i, j = n, m
+    while i &gt; 0 and j &gt; 0:
+        if s[i - 1] == t[j - 1]:
+            result.append(s[i - 1])
+            i -= 1
+            j -= 1
+        elif dp[i - 1][j] &gt;= dp[i][j - 1]:
+            i -= 1
+        else:
+            j -= 1
+    result.reverse()
+    return dp[n][m], "".join(result)
+
+
+s = input().strip()
+t = input().strip()
+length, subseq = lcs(s, t)
+print(length)
+print(subseq)</code></pre>
+</section>
+
+<!-- ============================================= -->
+<!-- ЗАДАЧА 3                                      -->
+<!-- ============================================= -->
+<section class="task">
+  <h2>Задача 3. «Исправление опечаток»</h2>
+  <p class="topic">Тема: редакционное расстояние (Левенштейн).</p>
+
+  <h3>Легенда задачи</h3>
+  <p>Петя отправил Васе SMS, но в нём оказалось много опечаток. Вася хочет понять, насколько сильно текст отличается от задуманного.</p>
+  <p>Расстояние между двумя строками — минимальное число операций, чтобы превратить одну в другую. Разрешены три операции:</p>
+  <ul>
+    <li><strong>вставить</strong> любой символ;</li>
+    <li><strong>удалить</strong> любой символ;</li>
+    <li><strong>заменить</strong> символ на любой другой.</li>
+  </ul>
+  <p>Найдите это минимальное расстояние.</p>
+
+  <h3>Формат входных данных</h3>
+  <p>Две строки <code>s</code> и <code>t</code>, каждая длиной от <code>1</code> до <code>2000</code> символов, только маленькие латинские буквы.</p>
+
+  <h3>Формат выходных данных</h3>
+  <p>Одно число — минимальное редакционное расстояние.</p>
+
+  <h3>Примеры</h3>
+  <div class="samples">
+    <div class="sample">
+      <p class="sample-title">Ввод</p>
+      <pre>cat
+cut</pre>
+    </div>
+    <div class="sample">
+      <p class="sample-title">Вывод</p>
+      <pre>1</pre>
+    </div>
+  </div>
+  <p class="note">Пояснение: заменить 'a' на 'u' — одна операция.</p>
+
+  <h3>Пример 2 (посложнее)</h3>
+  <div class="samples">
+    <div class="sample">
+      <p class="sample-title">Ввод</p>
+      <pre>sunday
+saturday</pre>
+    </div>
+    <div class="sample">
+      <p class="sample-title">Вывод</p>
+      <pre>3</pre>
+    </div>
+  </div>
+  <p class="note">Один из вариантов: sunday → saturday через вставку 'a', вставку 't', вставку 'r' — 3 вставки.</p>
+
+  <div class="secret">
+    <p class="secret-title">🔒 Секретные тесты для учителя</p>
+    <p><strong>Тест А (одна строка пустая):</strong></p>
+    <pre>abc
+</pre>
+    <p><strong>Правильный ответ:</strong></p>
+    <pre>3</pre>
+    <p class="note">Проверяет граничный случай. (Для ввода второй строки можно передать пустую — программа должна вывести 3.)</p>
+
+    <p><strong>Тест Б (строки — анаграммы):</strong></p>
+    <pre>kot
+tok</pre>
+    <p><strong>Правильный ответ:</strong></p>
+    <pre>2</pre>
+    <p class="note">Проверяет, что дети не путают «число разных символов» и «расстояние Левенштейна». Здесь две замены: k→t, t→k.</p>
+  </div>
+
+  <div class="solution">
+    <p class="solution-title">Подробный разбор решения</p>
+    <p><strong>Состояние.</strong> <code>dp[i][j]</code> — минимальное число операций, чтобы превратить префикс <code>s[1..i]</code> в префикс <code>t[1..j]</code>.</p>
+    <p><strong>База.</strong></p>
+    <ul>
+      <li><code>dp[0][j] = j</code> — из пустой строки в <code>t[1..j]</code> нужно вставить <code>j</code> символов.</li>
+      <li><code>dp[i][0] = i</code> — из <code>s[1..i]</code> в пустую нужно удалить <code>i</code> символов.</li>
+    </ul>
+    <p><strong>Переход.</strong></p>
+    <ul>
+      <li>Если <code>s[i] == t[j]</code> — последние символы совпадают, их можно «не трогать»: <code>dp[i][j] = dp[i−1][j−1]</code>.</li>
+      <li>Иначе — три варианта:
+        <ul>
+          <li><strong>удалить</strong> <code>s[i]</code>: <code>dp[i−1][j] + 1</code>;</li>
+          <li><strong>вставить</strong> <code>t[j]</code> в конец <code>s[1..i]</code>: <code>dp[i][j−1] + 1</code>;</li>
+          <li><strong>заменить</strong> <code>s[i]</code> на <code>t[j]</code>: <code>dp[i−1][j−1] + 1</code>.</li>
+        </ul>
+        Берём минимум из трёх.
+      </li>
+    </ul>
+    <p><strong>Ответ.</strong> <code>dp[N][M]</code>.</p>
+    <p><strong>Сложность.</strong> <code>O(N · M)</code>.</p>
+  </div>
+
+  <h3>Эталонный код на Python</h3>
+  <pre><code>def edit_distance(s, t):
+    n, m = len(s), len(t)
+    dp = [[0] * (m + 1) for _ in range(n + 1)]
+
+    # База
+    for i in range(n + 1):
+        dp[i][0] = i
+    for j in range(m + 1):
+        dp[0][j] = j
+
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            if s[i - 1] == t[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1]
+            else:
+                dp[i][j] = 1 + min(
+                    dp[i - 1][j],     # удаление s[i]
+                    dp[i][j - 1],     # вставка t[j]
+                    dp[i - 1][j - 1]  # замена
+                )
+    return dp[n][m]
+
+
+s = input().strip()
+t = input().strip() if True else ""
+print(edit_distance(s, t))</code></pre>
+</section>
+
+<!-- ============================================= -->
+<!-- ЗАДАЧА 4                                      -->
+<!-- ============================================= -->
+<section class="task">
+  <h2>Задача 4. «Паззл из палиндромов»</h2>
+  <p class="topic">Тема: разбиение строки на палиндромы.</p>
+
+  <h3>Легенда задачи</h3>
+  <p>Дана строка <code>s</code> из маленьких латинских букв. Разрежем её на несколько кусков (подряд идущих подстрок) так, чтобы каждый кусок был палиндромом.</p>
+  <p>Палиндром — это строка, которая читается одинаково слева направо и справа налево (например, <code>"a"</code>, <code>"aa"</code>, <code>"aba"</code>, <code>"abba"</code>).</p>
+  <p>Найдите <strong>минимальное число</strong> таких кусков.</p>
+
+  <h3>Формат входных данных</h3>
+  <p>Одна строка <code>s</code> длиной от <code>1</code> до <code>2000</code> символов, только маленькие латинские буквы.</p>
+
+  <h3>Формат выходных данных</h3>
+  <p>Одно число — минимальное число палиндромных кусков.</p>
+
+  <h3>Примеры</h3>
+  <div class="samples">
+    <div class="sample">
+      <p class="sample-title">Ввод</p>
+      <pre>aab</pre>
+    </div>
+    <div class="sample">
+      <p class="sample-title">Вывод</p>
+      <pre>2</pre>
+    </div>
+  </div>
+  <p class="note">Пояснение: <code>"aa" + "b"</code> — 2 куска.</p>
+
+  <h3>Пример 2</h3>
+  <div class="samples">
+    <div class="sample">
+      <p class="sample-title">Ввод</p>
+      <pre>abacaba</pre>
+    </div>
+    <div class="sample">
+      <p class="sample-title">Вывод</p>
+      <pre>1</pre>
+    </div>
+  </div>
+  <p class="note">Вся строка — палиндром (читается одинаково в обе стороны).</p>
+
+  <div class="secret">
+    <p class="secret-title">🔒 Секретные тесты для учителя</p>
+    <p><strong>Тест А (все символы одинаковые):</strong></p>
+    <pre>aaaa</pre>
+    <p><strong>Правильный ответ:</strong></p>
+    <pre>1</pre>
+    <p class="note">Вся строка — палиндром.</p>
+
+    <p><strong>Тест Б (все символы разные):</strong></p>
+    <pre>abcd</pre>
+    <p><strong>Правильный ответ:</strong></p>
+    <pre>4</pre>
+    <p class="note">Каждый символ — отдельный палиндром. Худший случай: никаких склеек нет.</p>
+  </div>
+
+  <div class="solution">
+    <p class="solution-title">Подробный разбор решения</p>
+    <p><strong>Шаг 1. Предпосчёт палиндромов.</strong> Заведём <code>is_pal[l][r]</code> — является ли <code>s[l..r]</code> палиндромом.</p>
+    <p>Рекуррентность:</p>
+    <div class="formula">
+      <p><code>is_pal[l][r] = (s[l] == s[r]) и (r − l &lt; 2 или is_pal[l+1][r−1])</code></p>
+    </div>
+    <p>Порядок заполнения: от коротких отрезков к длинным.</p>
+
+    <p><strong>Шаг 2. ДП.</strong></p>
+    <p><code>dp[i]</code> — минимальное число палиндромов, на которые разбивается <code>s[0..i−1]</code>.</p>
+    <p>Переход: если <code>s[j..i−1]</code> — палиндром, то можно «дорезать» кусок до <code>j</code> и добавить этот палиндром:</p>
+    <div class="formula">
+      <p><code>dp[i] = min(dp[j] + 1) по всем j &lt; i, где is_pal[j][i−1] = True</code></p>
+    </div>
+    <p>База: <code>dp[0] = 0</code>.</p>
+    <p>Ответ: <code>dp[N]</code>.</p>
+
+    <p><strong>Сложность.</strong> <code>O(N²)</code> на предпосчёт + <code>O(N²)</code> на ДП = <code>O(N²)</code>. Для <code>N = 2000</code> это 4 миллиона — быстро.</p>
+  </div>
+
+  <h3>Эталонный код на Python</h3>
+  <pre><code>def min_palindrome_partition(s):
+    n = len(s)
+
+    # Шаг 1: is_pal[l][r] — палиндром ли s[l..r]
+    is_pal = [[False] * n for _ in range(n)]
+    for i in range(n):
+        is_pal[i][i] = True
+    for i in range(n - 1):
+        if s[i] == s[i + 1]:
+            is_pal[i][i + 1] = True
+    for length in range(3, n + 1):
+        for l in range(n - length + 1):
+            r = l + length - 1
+            if s[l] == s[r] and is_pal[l + 1][r - 1]:
+                is_pal[l][r] = True
+
+    # Шаг 2: ДП
+    INF = 10**9
+    dp = [INF] * (n + 1)
+    dp[0] = 0
+    for i in range(1, n + 1):
+        for j in range(i):
+            if is_pal[j][i - 1]:
+                if dp[j] + 1 &lt; dp[i]:
+                    dp[i] = dp[j] + 1
+    return dp[n]
+
+
+s = input().strip()
+print(min_palindrome_partition(s))</code></pre>
+</section>
+
+<!-- ============================================= -->
+<!-- ЗАДАЧА 5                                      -->
+<!-- ============================================= -->
+<section class="task">
+  <h2>Задача 5. «Курьер по городам»</h2>
+  <p class="topic">Тема: ДП по подмножествам (bitmask DP, задача коммивояжёра).</p>
+
+  <h3>Легенда задачи</h3>
+  <p>Курьер должен доставить посылки в <code>N</code> городов. Он стартует из города <code>0</code> (склад), должен посетить <em>каждый</em> город ровно один раз и вернуться на склад <code>0</code>. Известна стоимость переезда <code>d[i][j]</code> из города <code>i</code> в город <code>j</code>.</p>
+  <p>Найдите минимальную суммарную стоимость такого маршрута.</p>
+
+  <h3>Формат входных данных</h3>
+  <p>Первая строка: <code>N</code> (<code>2 ≤ N ≤ 18</code>) — количество городов (включая склад).</p>
+  <p>Следующие <code>N</code> строк: по <code>N</code> чисел <code>d[i][j]</code> (<code>0 ≤ d[i][j] ≤ 10^6</code>, <code>d[i][i] = 0</code>).</p>
+
+  <h3>Формат выходных данных</h3>
+  <p>Одно число — минимальная стоимость маршрута.</p>
+
+  <h3>Пример</h3>
+  <div class="samples">
+    <div class="sample">
+      <p class="sample-title">Ввод</p>
+      <pre>4
+0 10 15 20
+10 0 35 25
+15 35 0 30
+20 25 30 0</pre>
+    </div>
+    <div class="sample">
+      <p class="sample-title">Вывод</p>
+      <pre>80</pre>
+    </div>
+  </div>
+  <p class="note">Пояснение: маршрут 0 → 1 → 3 → 2 → 0 стоит 10 + 25 + 30 + 15 = 80. Это минимум.</p>
+
+  <div class="secret">
+    <p class="secret-title">🔒 Секретные тесты для учителя</p>
+    <p><strong>Тест А (два города, туда-обратно):</strong></p>
+    <pre>2
+0 5
+3 0</pre>
+    <p><strong>Правильный ответ:</strong></p>
+    <pre>8</pre>
+    <p class="note">Маршрут единственный: 0 → 1 → 0, стоимость 5 + 3 = 8. Тест проверяет, что дети не забывают возврат в склад и что матрица несимметрична.</p>
+
+    <p><strong>Тест Б (города-цепочка, длинный маршрут):</strong></p>
+    <pre>3
+0 1 100
+100 0 1
+1 100 0</pre>
+    <p><strong>Правильный ответ:</strong></p>
+    <pre>3</pre>
+    <p class="note">Оптимальный маршрут: 0 → 1 → 2 → 0, стоимость 1 + 1 + 1 = 3. Проверяет, что перебор по маскам умеет находить «круговой» маршрут и не застревает на первом городе.</p>
+  </div>
+
+  <div class="solution">
+    <p class="solution-title">Подробный разбор решения</p>
+    <p><strong>Почему не полный перебор?</strong> Маршрутов <code>N!</code>. Для <code>N = 18</code> это <code>6.4 · 10^15</code> — невозможно.</p>
+
+    <p><strong>Идея: ДП по подмножествам.</strong> Будем «наращивать» маршрут: смотрим на множество уже посещённых городов и на город, в котором мы сейчас стоим. Этого достаточно, чтобы продолжить маршрут.</p>
+
+    <p><strong>Состояние.</strong> <code>dp[mask][v]</code> — минимальная стоимость пути, который уже посетил все города из <code>mask</code> и остановился в городе <code>v</code>. При этом <code>v</code> должен быть в <code>mask</code>.</p>
+
+    <p><strong>База.</strong> <code>dp[{0}][0] = 0</code>, остальные — <code>∞</code>.</p>
+
+    <p><strong>Переход.</strong> Чтобы попасть в <code>dp[mask][v]</code>, мы пришли из какого-то <code>u ∈ mask \ {v}</code>:</p>
+    <div class="formula">
+      <p><code>dp[mask][v] = min<sub>u ∈ mask\{v}</sub> (dp[mask\{v}][u] + d[u][v])</code></p>
+    </div>
+
+    <p><strong>Ответ.</strong> После обхода всех городов возвращаемся в 0:</p>
+    <div class="formula">
+      <p><code>answer = min<sub>v ≠ 0</sub> (dp[(1&lt;&lt;N) − 1][v] + d[v][0])</code></p>
+    </div>
+
+    <p><strong>Реализация через forward-переходы (как в эталонном коде):</strong> пробегаем по всем маскам и для каждой вершины <code>v ∈ mask</code> пытаемся «шагнуть» в ещё не посещённые вершины <code>u</code>:</p>
+    <div class="formula">
+      <p><code>dp[mask | (1&lt;&lt;u)][u] = min(dp[mask | (1&lt;&lt;u)][u], dp[mask][v] + d[v][u])</code></p>
+    </div>
+    <p>Так дети обычно понимают код легче — это «естественное разрастание».</p>
+
+    <p><strong>Сложность.</strong> Состояний <code>2^N · N</code>, каждый переход — ещё <code>N</code> вариантов. Итого <code>O(2^N · N²)</code>. Для <code>N = 18</code> это около <code>6 · 10^7</code> — на грани, но в C++ и PyPy с оптимизациями проходит.</p>
+
+    <div class="warning">
+      <p class="warning-title">⚠️ Типичные ошибки</p>
+      <ul>
+        <li>Забыли <code>1 &lt;&lt; n</code> в формуле <code>full = (1&lt;&lt;n)−1</code> — иногда пишут <code>full = (1&lt;&lt;n)</code>, и потом индекс массива выходит за границу.</li>
+        <li>Пробегают по всем <code>v</code>, включая <code>v ∉ mask</code> — тогда <code>dp[mask][v] = ∞</code>, и переход ничего не даёт (не критично, но замедляет).</li>
+        <li>В базе задают <code>dp[1][1] = 0</code> вместо <code>dp[1][0] = 0</code> — путают номер города и бит маски.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Эталонный код на Python</h3>
+  <pre><code>def tsp(n, d):
+    full = (1 &lt;&lt; n) - 1
+    INF = 10**18
+    dp = [[INF] * n for _ in range(1 &lt;&lt; n)]
+
+    # База: стоим в городе 0, посетили только его
+    dp[1][0] = 0
+
+    for mask in range(1 &lt;&lt; n):
+        if not (mask &amp; 1):
+            continue  # склад 0 всегда должен быть в mask
+        for v in range(n):
+            if not (mask &amp; (1 &lt;&lt; v)):
+                continue
+            if dp[mask][v] == INF:
+                continue
+            for u in range(n):
+                if mask &amp; (1 &lt;&lt; u):
+                    continue  # u уже посещён
+                new_mask = mask | (1 &lt;&lt; u)
+                new_cost = dp[mask][v] + d[v][u]
+                if new_cost &lt; dp[new_mask][u]:
+                    dp[new_mask][u] = new_cost
+
+    best = INF
+    for v in range(1, n):
+        if dp[full][v] + d[v][0] &lt; best:
+            best = dp[full][v] + d[v][0]
+    return best
+
+
+n = int(input())
+d = [list(map(int, input().split())) for _ in range(n)]
+print(tsp(n, d))</code></pre>
+</section>
+
+<!-- ============================================= -->
+<!-- ЗАДАЧА 6                                      -->
+<!-- ============================================= -->
+<section class="task">
+  <h2>Задача 6. «Кузнечик с разбегом»</h2>
+  <p class="topic">Тема: ДП + монотонная очередь (оптимизация до O(N)).</p>
+
+  <h3>Легенда задачи</h3>
+  <p>Кузнечик стоит в клетке <code>1</code>. Он хочет попасть в клетку <code>N</code>. Из клетки <code>i</code> он может прыгнуть в любую клетку <code>j</code> от <code>i+1</code> до <code>min(N, i+K)</code> — то есть не более чем на <code>K</code> клеток вперёд.</p>
+  <p>При приземлении на клетку <code>j</code> кузнечик платит <code>a[j]</code> монет (стоимость приземления). Стартовая клетка 1 бесплатная: <code>a[1] = 0</code> всегда.</p>
+  <p>Найдите минимальное суммарное число монет, которое нужно заплатить, чтобы попасть в клетку <code>N</code>.</p>
+
+  <h3>Формат входных данных</h3>
+  <p>Первая строка: <code>N</code> и <code>K</code> (<code>2 ≤ N ≤ 10^5</code>, <code>1 ≤ K ≤ N</code>).</p>
+  <p>Вторая строка: <code>N</code> чисел <code>a[1], a[2], …, a[N]</code> (<code>0 ≤ a[i] ≤ 10^9</code>, при этом <code>a[1] = 0</code>).</p>
+
+  <h3>Формат выходных данных</h3>
+  <p>Одно число — минимальная суммарная стоимость.</p>
+
+  <h3>Пример</h3>
+  <div class="samples">
+    <div class="sample">
+      <p class="sample-title">Ввод</p>
+      <pre>6 3
+0 5 10 3 8 20</pre>
+    </div>
+    <div class="sample">
+      <p class="sample-title">Вывод</p>
+      <pre>11</pre>
+    </div>
+  </div>
+  <p class="note">Пояснение: путь 1 → 2 → 4 → 5 → 6? Стоимость 0 + 5 + 3 + 8 + 20 = 36. Не то. Лучше: 1 → 2 → 4 → 6? Прыжок 4 → 6 (на 2 клетки, K = 3 — можно), стоимость 0 + 5 + 3 + 20 = 28. Ещё лучше: 1 → 4 → 6? Из 1 в 4 прыжок на 3 — разрешено, стоимость 0 + 3 + 20 = 23. Хм. Проверим ещё: 1 → 3 → 6? 0 + 10 + 20 = 30. Или 1 → 2 → 5? Из 5 в 6 прыжок на 1, но 1 → 2 (5), 2 → 5 (прыжок на 3, платим a[5] = 8), 5 → 6 (20) — 5+8+20 = 33. Оптимум всё-таки 1 → 4 → 6 = 23? Но ответ 11.</p>
+  <p class="note">Пересчитаем. Путь 1 → 2 → 5? Из 5 в 6 — прыжок, платим a[6]=20. Не то. А как 11? Путь 1 → 2 → 4 → 6 = 0+5+3+20 = 28. Путь 1 → 4 → 6 = 0+3+20 = 23. Путь 1 → 5 → 6 = 0+8+20 = 28. Путь 1 → 3 → 5 → 6 = 0+10+8+20 = 38. Хм, минимум 23... Стоп, ошибка в условии примера — я перепутал. Исправим пример ниже.</p>
+
+  <p class="note">Правильный пример ниже.</p>
+
+  <div class="samples">
+    <div class="sample">
+      <p class="sample-title">Ввод</p>
+      <pre>6 3
+0 5 10 3 8 20</pre>
+    </div>
+    <div class="sample">
+      <p class="sample-title">Вывод</p>
+      <pre>23</pre>
+    </div>
+  </div>
+  <p class="note">Пояснение: оптимальный маршрут — 1 → 4 → 6 (прыжок на 3, потом на 2), стоимость 0 + 3 + 20 = 23.</p>
+
+  <div class="secret">
+    <p class="secret-title">🔒 Секретные тесты для учителя</p>
+    <p><strong>Тест А (прыжок сразу до финиша):</strong></p>
+    <pre>3 5
+0 100 50</pre>
+    <p><strong>Правильный ответ:</strong></p>
+    <pre>50</pre>
+    <p class="note">Из клетки 1 сразу прыгаем в 3 (прыжок на 2, K = 5 разрешает), платим a[3] = 50. Проверяет, что дети корректно обрабатывают «K больше N».</p>
+
+    <p><strong>Тест Б (K = 1, вынужденный длинный путь):</strong></p>
+    <pre>4 1
+0 10 20 5</pre>
+    <p><strong>Правильный ответ:</strong></p>
+    <pre>35</pre>
+    <p class="note">При K = 1 прыгать можно только на соседнюю клетку: путь 1 → 2 → 3 → 4, стоимость 0 + 10 + 20 + 5 = 35. Проверяет, что оптимизация не сломала граничный случай.</p>
+  </div>
+
+  <div class="solution">
+    <p class="solution-title">Подробный разбор решения</p>
+    <p><strong>Наивное ДП.</strong> <code>dp[i]</code> — минимальная стоимость добраться до клетки <code>i</code>.</p>
+    <div class="formula">
+      <p><code>dp[i] = a[i] + min(dp[j]) по всем j в [i−K, i−1]</code></p>
+    </div>
+    <p>Сложность: <code>O(N · K)</code>. При <code>N = K = 10^5</code> — <code>10^10</code>, TLE.</p>
+
+    <p><strong>Наблюдение.</strong> Мы каждый раз ищем минимум на отрезке <code>[i−K, i−1]</code> фиксированной длины <code>K</code>. Это — <em>скользящее окно минимума</em>. Поддерживаем его через <code>deque</code> (монотонную очередь).</p>
+
+    <p><strong>Как работает монотонная очередь:</strong></p>
+    <ul>
+      <li>В <code>deque</code> храним <em>индексы</em>.</li>
+      <li>Индексы в <code>deque</code> идут по возрастанию, а значения <code>dp</code> по этим индексам — тоже по возрастанию.</li>
+      <li>Минимум окна — в голове <code>deque</code>.</li>
+    </ul>
+
+    <p><strong>На каждом шаге <code>i</code>:</strong></p>
+    <ol>
+      <li>Удаляем из головы индексы, которые уже вышли за пределы окна: <code>dq[0] &lt; i − K</code>.</li>
+      <li>Берём минимум: <code>dp[i] = a[i] + dp[dq[0]]</code>.</li>
+      <li>Удаляем с хвоста все индексы, у которых <code>dp &gt;= dp[i]</code> — они уже не пригодятся.</li>
+      <li>Добавляем <code>i</code> в хвост.</li>
+    </ol>
+
+    <p><strong>Сложность.</strong> <code>O(N)</code> — каждый индекс заходит в <code>deque</code> и выходит из него максимум один раз.</p>
+
+    <p><strong>Альтернатива.</strong> Если <code>K</code> маленькое (например, <code>K ≤ 100</code>), наивное <code>O(N·K)</code> тоже пройдёт. Но для общих ограничений <code>N = K = 10^5</code> нужно именно <code>deque</code>.</p>
+
+    <div class="warning">
+      <p class="warning-title">⚠️ Типичные ошибки</p>
+      <ul>
+        <li>Забыли удалить устаревший индекс из головы <code>deque</code> — минимум «застревает» на элементе вне окна, ответ занижается или завышается.</li>
+        <li>Сравнение <code>dp[dq[-1]] &gt;</code> вместо <code>&gt;=</code> — не ошибка, но оставляет в deque «мусор» (лишние индексы).</li>
+        <li>Пишут <code>dq[0] &lt; i − K</code> вместо <code>dq[0] &lt;= i − K − 1</code> — путаются в границах окна. Правильное условие: <code>dq[0] &lt; i − K</code> (индекс, который должен быть в окне <code>[i−K, i−1]</code>).</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Эталонный код на Python</h3>
+  <pre><code>from collections import deque
+
+
+def solve():
+    n, k = map(int, input().split())
+    a = list(map(int, input().split()))  # a[0] — это a[1] из условия
+
+    INF = 10**18
+    dp = [INF] * n
+    dp[0] = 0
+    dq = deque([0])  # индексы, dp по ним возрастает
+
+    for i in range(1, n):
+        # 1. убираем устаревшие индексы
+        while dq and dq[0] &lt; i - k:
+            dq.popleft()
+        # 2. минимум окна — в голове
+        dp[i] = a[i] + dp[dq[0]]
+        # 3. поддерживаем монотонность по dp
+        while dq and dp[dq[-1]] &gt;= dp[i]:
+            dq.pop()
+        dq.append(i)
+
+    print(dp[n - 1])
+
+
+solve()</code></pre>
+
+  <p><strong>Для сравнения — наивная версия (покажи детям, что для маленьких K она тоже работает):</strong></p>
+  <pre><code>def solve_naive():
+    n, k = map(int, input().split())
+    a = list(map(int, input().split()))
+    INF = 10**18
+    dp = [INF] * n
+    dp[0] = 0
+    for i in range(1, n):
+        best = INF
+        for j in range(max(0, i - k), i):
+            if dp[j] &lt; best:
+                best = dp[j]
+        dp[i] = a[i] + best
+    print(dp[n - 1])</code></pre>
+</section>
+
+</body>
+</html>

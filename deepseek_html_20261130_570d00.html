@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Урок 39. Подробный разбор задач</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 11.5pt; line-height: 1.5; color: #111;
+    max-width: 900px; margin: 0 auto; padding: 24px; background: #fff;
+  }
+  h1 {
+    font-size: 22pt; line-height: 1.2; margin: 0 0 8px;
+    color: #1a3d6d; border-bottom: 2px solid #1a3d6d; padding-bottom: 10px;
+  }
+  h2 {
+    font-size: 16pt; line-height: 1.25; margin: 28px 0 12px;
+    color: #1a3d6d; page-break-after: avoid;
+  }
+  h3 {
+    font-size: 13pt; line-height: 1.3; margin: 18px 0 8px;
+    color: #333; page-break-after: avoid;
+  }
+  p { margin: 0 0 10px; }
+  ul, ol { margin: 0 0 12px 24px; padding-left: 18px; }
+  li { margin-bottom: 5px; }
+  pre {
+    background: #f5f5f5; border: 1px solid #ddd; border-radius: 6px;
+    padding: 10px 12px; overflow-x: auto; white-space: pre-wrap;
+    word-break: break-word; font-family: Consolas, "Courier New", monospace;
+    font-size: 9.6pt; line-height: 1.35; page-break-inside: avoid;
+  }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    background: #f0f0f0; padding: 1px 4px; border-radius: 3px;
+    font-size: 0.95em; color: #c7254e;
+  }
+  pre code { background: transparent; padding: 0; color: inherit; }
+  .task { page-break-inside: auto; }
+  .task + .task h2 { page-break-before: always; }
+  .note {
+    background: #f7f9fc; border: 1px solid #d9e2ef; border-radius: 6px;
+    padding: 10px 14px; margin: 12px 0; font-size: 11pt;
+  }
+  @media print {
+    body { padding: 0; max-width: none; font-size: 11pt; }
+    pre { overflow: visible; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Подробный разбор задач (Урок 39)</h1>
+<p style="color: #666; font-style: italic; margin-bottom: 20px;">Разбор решений с формулами и построчным объяснением кода на Python.</p>
+
+<section class="task">
+  <h2>Разбор Задачи 1: «Два станка»</h2>
+
+  <h3>1. Понимание сути задачи простыми словами</h3>
+  <p>Представьте, что вы — единственный инженер в цеху. У вас есть смена длиной <code>k</code> минут и два выключенных станка.</p>
+  <ul>
+    <li>Чтобы включить Станок №1, вам нужно лично крутить гайки <code>a</code> минут. Как только вы закончите, Станок №1 начинает сам штамповать по <code>x</code> деталей каждую минуту до самого конца смены.</li>
+    <li>Чтобы включить Станок №2, вам нужно крутить гайки <code>b</code> минут. После этого он сам штампует по <code>y</code> деталей каждую минуту до конца смены.</li>
+  </ul>
+  <p><strong>Вопрос:</strong> Стоит ли вам отдыхать или делать паузы перед настройкой станков?</p>
+  <p>Конечно нет! Чем раньше станок настроен, тем дольше он работает. Поскольку станков всего два, перед вами стоит ровно один выбор: <strong>какой станок настраивать первым?</strong></p>
+
+  <h4>Вариант 1: Сначала настраиваем Станок №1, потом сразу Станок №2</h4>
+  <p>Давайте нарисуем шкалу времени смены (длиной <code>k</code> минут):</p>
+  <pre>Время:  0 -------- a -------- (a + b) ---------------- k
+Инженер:[ Настр. 1 ][ Настр. 2 ] (свободен)
+Станок 1:           [====== Работает (k - a) мин ======]
+Станок 2:                      [= Работает (k-a-b) мин =]</pre>
+  <ul>
+    <li><strong>Станок №1</strong> включится в минуту <code>a</code>. Сколько минут он проработает до конца смены <code>k</code>? Ровно <code>k - a</code> минут.
+      <br><em>Осторожно!</em> А что, если смена закончилась раньше, чем мы успели его настроить (например, смена <code>k = 5</code> минут, а настройка <code>a = 10</code> минут)? Тогда <code>k - a = -5</code>. Но станок не может сделать отрицательное число деталей — он просто сделает <code>0</code> деталей! Поэтому время работы равно <code>max(0, k - a)</code>.
+      <br>Количество деталей от Станка №1: <code>max(0, k - a) * x</code>.</li>
+    <li><strong>Станок №2</strong> мы начнем настраивать в минуту <code>a</code>, и закончим в минуту <code>a + b</code>. До конца смены останется <code>k - a - b</code> минут. С учетом того, что время не может быть отрицательным, он проработает <code>max(0, k - a - b)</code> минут.
+      <br>Количество деталей от Станка №2: <code>max(0, k - a - b) * y</code>.</li>
+  </ul>
+
+  <h4>Вариант 2: Сначала настраиваем Станок №2, потом сразу Станок №1</h4>
+  <p>Точно так же меняем их местами:</p>
+  <ul>
+    <li><strong>Станок №2</strong> включится в минуту <code>b</code> и проработает <code>max(0, k - b)</code> минут &rArr; сделает <code>max(0, k - b) * y</code> деталей.</li>
+    <li><strong>Станок №1</strong> включится в минуту <code>b + a</code> и проработает <code>max(0, k - b - a)</code> минут &rArr; сделает <code>max(0, k - b - a) * x</code> деталей.</li>
+  </ul>
+  <p>Остается просто выбрать максимум из этих двух вариантов!</p>
+
+  <h3>2. Построчный разбор кода на Python</h3>
+  <pre><code>import sys  # Подключаем модуль sys для быстрого чтения данных
+
+
+def solve():
+    # Читаем весь входной поток целиком и разбиваем по пробелам/переводам строк
+    input_data = sys.stdin.read().split()
+    if not input_data:
+        return  # Защита от пустого ввода
+
+    # Извлекаем входные данные и переводим их из строк в целые числа (int)
+    k = int(input_data[0])  # Длительность смены
+    a = int(input_data[1])  # Время настройки 1-го станка
+    x = int(input_data[2])  # Скорость 1-го станка (деталей в минуту)
+    b = int(input_data[3])  # Время настройки 2-го станка
+    y = int(input_data[4])  # Скорость 2-го станка (деталей в минуту)
+
+    # --- СЦЕНАРИЙ 1: Сначала запускаем Станок 1, затем Станок 2 ---
+    # Время работы 1-го станка (не меньше нуля!)
+    time1_first = max(0, k - a)
+    # Время работы 2-го станка (не меньше нуля!)
+    time2_second = max(0, k - a - b)
+    # Суммарное число деталей в первом сценарии
+    total_scenario_1 = time1_first * x + time2_second * y
+
+    # --- СЦЕНАРИЙ 2: Сначала запускаем Станок 2, затем Станок 1 ---
+    # Время работы 2-го станка
+    time2_first = max(0, k - b)
+    # Время работы 1-го станка
+    time1_second = max(0, k - b - a)
+    # Суммарное число деталей во втором сценарии
+    total_scenario_2 = time2_first * y + time1_second * x
+
+    # Выводим лучший (максимальный) результат из двух сценариев
+    print(max(total_scenario_1, total_scenario_2))
+
+
+if __name__ == "__main__":
+    solve()</code></pre>
+</section>
+
+<section class="task">
+  <h2>Разбор Задачи 2: «Разбиение таблицы»</h2>
+
+  <h3>1. Понимание задачи и вывод формул с нуля</h3>
+  <p>Посмотрим на таблицу из примера (<code>n = 3</code> строки, <code>m = 5</code> столбцов):</p>
+  <pre>Строка 1:   1   2   3 |  4   5
+Строка 2:   6   7   8 |  9  10
+Строка 3:  11  12  13 | 14  15
+                      ^
+           Разрез V 4 (перед 4-м столбцом)</pre>
+  <p>Нам нужно разрезать таблицу на два куска (либо по горизонтали, либо по вертикали) так, чтобы суммы чисел в этих двух кусках были как можно более равными.</p>
+
+  <h4>Шаг 1. Чему равна сумма ВСЕХ чисел в таблице?</h4>
+  <p>В таблице записаны подряд все числа от <code>1</code> до <code>K</code>, где <code>K = n * m</code>. Вспомним знаменитую формулу Гаусса для суммы чисел от <code>1</code> до <code>K</code>:</p>
+  <p style="text-align: center; font-weight: bold;">S_total = K * (K + 1) / 2</p>
+  <p>В нашем примере <code>K = 3 * 5 = 15</code>, значит <code>S_total = (15 * 16) / 2 = 120</code>.</p>
+
+  <h4>Шаг 2. Как выразить разницу между двумя половинами?</h4>
+  <p>Пусть мы отрезали левый (или верхний) кусок таблицы, и сумма чисел в нем равна <code>S_1</code>. Тогда во втором (оставшемся) куске сумма чисел автоматически равна: <code>S_2 = S_total - S_1</code>.</p>
+  <p>А разница между суммами двух кусков равна:</p>
+  <p style="text-align: center; font-weight: bold;">&Delta; = |S_2 - S_1| = |(S_total - S_1) - S_1| = |S_total - 2 * S_1|</p>
+  <p>Значит, нам просто нужно научиться мгновенно (за <code>O(1)</code>) считать сумму <code>S_1</code> для любого разреза!</p>
+
+  <h4>Шаг 3. Считаем сумму S_H(r) для горизонтального разреза перед строкой r</h4>
+  <p>Если мы проведем горизонтальный разрез перед строкой <code>r</code> (например, перед 3-й строкой), то в верхнюю часть попадут строки с 1-й по <code>(r-1)</code>-ю. Но ведь таблица заполнялась по строкам подряд: 1, 2, 3, ...!</p>
+  <p>Значит, в первых <code>(r - 1)</code> строках лежат просто первые <code>count = (r - 1) * m</code> натуральных чисел (от 1 до <code>count</code>)! Их сумма по той же формуле Гаусса равна:</p>
+  <p style="text-align: center; font-weight: bold;">S_H(r) = count * (count + 1) / 2, &nbsp; где count = (r - 1) * m</p>
+  <p>Проверим на примере (<code>n=3, m=5</code>, разрез <code>H 3</code> перед 3-й строкой): <code>count = (3 - 1) * 5 = 10</code>. Сумма первых двух строк: <code>(10 * 11) / 2 = 55</code>. В третьей строке сумма <code>11+12+13+14+15 = 65</code>. Разница <code>|120 - 2 * 55| = 10</code>. Всё сходится!</p>
+
+  <h4>Шаг 4. Считаем сумму S_V(c) для вертикального разреза перед столбцом c</h4>
+  <p>Пусть мы режем перед столбцом <code>c</code> (то есть слева остается <code>k = c - 1</code> столбцов). В нашем примере для разреза <code>V 4</code> слева остается <code>k = 3</code> столбца:</p>
+  <ul>
+    <li>В 1-й строке: <code>1 + 2 + 3 = k(k+1)/2</code></li>
+    <li>Во 2-й строке: <code>(1 + m) + (2 + m) + (3 + m) = k(k+1)/2 + k * m</code></li>
+    <li>В 3-й строке: <code>(1 + 2m) + (2 + 2m) + (3 + 2m) = k(k+1)/2 + 2 * k * m</code></li>
+    <li>...</li>
+    <li>В n-й строке: <code>k(k+1)/2 + (n - 1) * k * m</code></li>
+  </ul>
+  <p>Сложим все <code>n</code> строк вместе!</p>
+  <ol>
+    <li>Слагаемое <code>k(k+1)/2</code> повторяется ровно <code>n</code> раз: получается <code>n * k(k+1)/2</code>.</li>
+    <li>Добавка <code>k * m</code> умножается на сумму коэффициентов <code>(0 + 1 + 2 + ... + (n - 1)) = (n - 1) * n / 2</code>.</li>
+  </ol>
+  <p>Итоговая формула суммы первых <code>k = c - 1</code> столбцов:</p>
+  <p style="text-align: center; font-weight: bold;">S_V(c) = n * k(k + 1) / 2 + k * m * (n - 1)n / 2</p>
+  <p>Проверим для <code>n=3, m=5, c=4 (k=3)</code>: <code>S_V(4) = 3 * (3 * 4) / 2 + 3 * 5 * (2 * 3) / 2 = 18 + 45 = 63</code>. Проверим вручную по таблице: <code>(1+2+3) + (6+7+8) + (11+12+13) = 6 + 21 + 36 = 63</code>! Идеально!</p>
+
+  <h4>Шаг 5. Почему нужен бинарный поиск?</h4>
+  <p>Поскольку <code>n</code> и <code>m</code> достигают <code>10<sup>9</sup></code>, мы не можем перебрать все столбцы циклом <code>for</code>. Но заметим: чем правее мы двигаем вертикальный разрез <code>c</code>, тем больше становится сумма <code>S_V(c)</code>. Мы ищем такое место, где <code>2 * S_V(c)</code> перешагивает через <code>S_total</code>. С помощью бинарного поиска (Урок 2) мы за 30 шагов (<code>log<sub>2</sub> 10<sup>9</sup> &asymp; 30</code>) находим последний столбец <code>high</code>, где <code>2 * S_V &le; S_total</code>, и первый столбец <code>low = high + 1</code>, где <code>2 * S_V &gt; S_total</code>. Лучший ответ гарантированно один из этих двух соседей!</p>
+
+  <h3>2. Построчный разбор кода на Python</h3>
+  <pre><code>import sys
+
+
+def solve():
+    # Читаем сразу все числа из входного потока (до 200 000 чисел)
+    input_data = sys.stdin.read().split()
+    if not input_data:
+        return
+
+    t = int(input_data[0])  # Количество запросов
+    idx = 1  # Указатель на текущее число в массиве input_data
+    out = []  # Список для накопления строк ответа
+
+    for _ in range(t):
+        n = int(input_data[idx])
+        m = int(input_data[idx + 1])
+        idx += 2
+
+        # Сумма всех чисел в таблице от 1 до n*m
+        total_elements = n * m
+        total_sum = total_elements * (total_elements + 1) // 2
+
+        # ==========================================================
+        # 1. ИЩЕМ ЛУЧШИЙ ВЕРТИКАЛЬНЫЙ РАЗРЕЗ (V c), где 2 &lt;= c &lt;= m
+        # ==========================================================
+        best_v_diff = float("inf")  # Минимальная разница для V
+        best_c = -1  # Лучший номер столбца c
+
+        if m >= 2:  # Вертикальный разрез возможен только если столбцов &gt;= 2
+            low = 2
+            high = m
+
+            # Вспомогательная функция подсчета суммы первых (c - 1) столбцов за O(1)
+            def get_v_sum(c):
+                k = c - 1
+                return n * k * (k + 1) // 2 + k * m * (n - 1) * n // 2
+
+            # Бинарный поиск границы, где удвоенная сумма &lt;= total_sum
+            while low &lt;= high:
+                mid = (low + high) // 2
+                if get_v_sum(mid) * 2 &lt;= total_sum:
+                    low = mid + 1  # Сумма еще маленькая, двигаемся вправо
+                else:
+                    high = mid - 1  # Сумма перевалила за половину, двигаемся влево
+
+            # После окончания цикла:
+            # high — последний столбец с суммой &lt;= половины
+            # low  — первый столбец с суммой &gt; половины
+            # Проверяем сначала high (он меньше!), затем low
+            for cand_c in (high, low):
+                if 2 &lt;= cand_c &lt;= m:
+                    diff = abs(total_sum - 2 * get_v_sum(cand_c))
+                    # Строгое неравенство '&lt;' гарантирует, что при равной разнице
+                    # останется меньший cand_c (так как high проверяется раньше low)
+                    if diff &lt; best_v_diff:
+                        best_v_diff = diff
+                        best_c = cand_c
+
+        # ==========================================================
+        # 2. ИЩЕМ ЛУЧШИЙ ГОРИЗОНТАЛЬНЫЙ РАЗРЕЗ (H r), где 2 &lt;= r &lt;= n
+        # ==========================================================
+        best_h_diff = float("inf")
+        best_r = -1
+
+        if n >= 2:  # Горизонтальный разрез возможен только если строк &gt;= 2
+            low = 2
+            high = n
+
+            # Сумма первых (r - 1) строк — это сумма чисел от 1 до (r - 1)*m
+            def get_h_sum(r):
+                count = (r - 1) * m
+                return count * (count + 1) // 2
+
+            while low &lt;= high:
+                mid = (low + high) // 2
+                if get_h_sum(mid) * 2 &lt;= total_sum:
+                    low = mid + 1
+                else:
+                    high = mid - 1
+
+            for cand_r in (high, low):
+                if 2 &lt;= cand_r &lt;= n:
+                    diff = abs(total_sum - 2 * get_h_sum(cand_r))
+                    if diff &lt; best_h_diff:
+                        best_h_diff = diff
+                        best_r = cand_r
+
+        # ==========================================================
+        # 3. ВЫБИРАЕМ МЕЖДУ ВЕРТИКАЛЬНЫМ И ГОРИЗОНТАЛЬНЫМ РАЗРЕЗОМ
+        # ==========================================================
+        # По условию при равенстве (&lt;=) приоритет у вертикального разреза 'V'
+        if best_v_diff &lt;= best_h_diff and best_c != -1:
+            out.append(f"V {best_c}")
+        else:
+            out.append(f"H {best_r}")
+
+    # Быстрый вывод всех ответов разом
+    sys.stdout.write("\n".join(out) + "\n")
+
+
+if __name__ == "__main__":
+    solve()</code></pre>
+</section>
+
+<section class="task">
+  <h2>Разбор Задачи 3: «Изменённая ДНК» (Решение на 100 баллов за O(n))</h2>
+
+  <h3>1. В чем главная сложность задачи и как её обойти?</h3>
+  <p>В 5-й подзадаче длина раскодированной ДНК достигает <code>L = 10<sup>9</sup></code> (миллиард букв!), а количество блоков в сжатой записи достигает <code>k &le; 10<sup>5</sup></code>. Это значит две вещи:</p>
+  <ol>
+    <li>Мы <strong>не можем</strong> раскодировать строку в память (миллиард букв не поместится в оперативную память).</li>
+    <li>Мы <strong>не можем</strong> при проверке каждой мутации пересчитывать длину всей RLE-строки заново за <code>O(k)</code>, потому что <code>k * k = 10<sup>10</sup></code> операций — это <code>Time Limit Exceeded</code>.</li>
+  </ol>
+
+  <div class="note">
+    <strong>Ключевая идея на 100 баллов (Локальность изменений):</strong><br>
+    Представьте, что у нас есть длинный поезд из <code>k</code> вагонов (блоков RLE): <code>... [5A] [1C] [5A] [2C] ...</code><br>
+    Если мы проведем мутацию внутри или на границе <code>i</code>-го вагона (например, заменим <code>1C</code> на <code>1A</code>), какие вагоны поезда могут измениться или слиться друг с другом?<br>
+    <strong>Только сам вагон <code>i</code>, его левый сосед <code>i-1</code> и его правый сосед <code>i+1</code>!</strong><br>
+    Все остальные 99 997 вагонов поезда вообще не узнают, что произошла мутация!
+  </div>
+
+  <p>Значит:</p>
+  <ol>
+    <li>Сначала мы один раз посчитаем исходную длину всей RLE-строки <code>base_total_len</code>.</li>
+    <li>Когда мы хотим проверить какую-то мутацию в районе блока <code>i</code>, мы вырезаем маленькое «окошко» из 3 блоков: <code>[i-1, i, i+1]</code>.</li>
+    <li>Считаем старую длину этого окошка <code>old_window_len</code> (за <code>O(1)</code>!).</li>
+    <li>Применяем мутацию к этому крошечному окошку из 3 блоков, склеиваем в нем соседние одинаковые буквы и считаем новую длину окошка <code>new_window_len</code> (тоже за <code>O(1)</code>!).</li>
+    <li>Тогда новая длина всей строки равна просто: <code>new_total_len = base_total_len - old_window_len + new_window_len</code>!</li>
+  </ol>
+
+  <h4>Какие именно мутации вокруг блока i имеет смысл проверять?</h4>
+  <p>Для каждого блока <code>i</code> (пусть его буква <code>ch</code>, а количество <code>cnt</code>, и перед ним в исходной строке лежит <code>pref</code> символов):</p>
+  <ol>
+    <li><strong>Удаление (<code>2 x</code>):</strong> Удаляем 1 символ из блока <code>i</code> (количество становится <code>cnt - 1</code>, позиция <code>pref + 1</code>). Если <code>cnt == 1</code>, блок исчезает, а блоки <code>i-1</code> и <code>i+1</code> могут слиться!</li>
+    <li><strong>Вставка (<code>1 x Z</code>):</strong>
+      <ul>
+        <li>Вставка буквы <code>Z</code> на границе перед блоком <code>i</code> (<code>x = pref</code>) или в самом конце строки.</li>
+        <li>Вставка чужой буквы <code>Z != ch</code> <strong>внутрь</strong> блока <code>i</code> (при <code>cnt &ge; 2</code>), чтобы разорвать его на две части! Куда выгоднее всего вставить букву, чтобы запись стала как можно длиннее?
+          <ul>
+            <li>Если отщепить 1 букву слева (<code>x = pref + 1</code>), блок <code>cnt</code> распадется на <code>1</code> и <code>cnt - 1</code> (например, <code>11A &rarr; A + Z + 10A</code>).</li>
+            <li>Если отщепить 2 буквы слева (<code>x = pref + 2</code>, при <code>cnt &ge; 3</code>), блок распадется на <code>2</code> и <code>cnt - 2</code> (например, <code>4A &rarr; 2A + Z + 2A</code>, длина выросла с 2 сразу до 5!).</li>
+          </ul>
+          Проверка этих двух точек разрыва (<code>offset = 1</code> и <code>offset = 2</code>) покрывает абсолютно все случаи максимизации!</li>
+      </ul>
+    </li>
+    <li><strong>Замена (<code>3 x Z</code>):</strong>
+      <ul>
+        <li>Замена <strong>первого</strong> символа блока <code>i</code> (<code>x = pref + 1</code>) на другую букву <code>Z</code>: от блока <code>i</code> отнимается 1 символ, и слева от него появляется <code>1Z</code> (который может слиться с блоком <code>i-1</code>, например <code>9A</code> + <code>2C &rarr; 10A + C</code>).</li>
+        <li>Замена <strong>последнего</strong> символа блока <code>i</code> (<code>x = pref + cnt</code>) на другую букву <code>Z</code>: от блока <code>i</code> отнимается 1 символ, а справа появляется <code>1Z</code> (который может слиться с блоком <code>i+1</code>).</li>
+        <li>Замена <strong>внутреннего</strong> символа блока <code>i</code> (на позиции <code>pref + 2</code> при <code>cnt &ge; 3</code> или <code>pref + 3</code> при <code>cnt &ge; 4</code>) на чужую букву <code>Z</code>: разрывает блок <code>i</code> на три части!</li>
+      </ul>
+    </li>
+  </ol>
+  <p>Этот набор кандидатов проверяется за <code>O(1)</code> для каждого блока, работает за линейное время <code>O(n)</code> и гарантированно находит как глобальный минимум, так и глобальный максимум!</p>
+
+  <h3>2. Построчный разбор кода на Python (100 баллов)</h3>
+  <pre><code>import sys
+
+
+def block_rle_len(count):
+    """Возвращает длину одного блока в RLE-кодировке по числу символов в нем."""
+    if count &lt;= 0:
+        return 0
+    if count == 1:
+        return 1  # Одиночный символ пишется без цифры, например 'A' (длина 1)
+    return 1 + len(
+        str(count)
+    )  # Цифры + сам символ, например '12A' (длина 2 + 1 = 3)
+
+
+def merge_and_measure(window):
+    """Принимает маленький список блоков [(char, count), ...],
+    склеивает соседние блоки с одинаковыми буквами и возвращает суммарную RLE-длину.
+    Работает за O(1), так как размер window не превышает 5 элементов!
+    """
+    merged = []
+    for ch, cnt in window:
+        if cnt &lt;= 0:
+            continue  # Пустые (удаленные) блоки пропускаем
+        if merged and merged[-1][0] == ch:
+            merged[-1][1] += cnt  # Склеиваем с предыдущим блоком той же буквы
+        else:
+            merged.append([ch, cnt])
+
+    total = 0
+    for ch, cnt in merged:
+        total += block_rle_len(cnt)
+    return total
+
+
+def solve():
+    s = sys.stdin.readline().strip()
+    if not s:
+        return
+
+    # 1. Парсим исходную RLE-строку в список блоков: [(буква, количество), ...]
+    blocks = []
+    i = 0
+    n = len(s)
+    while i &lt; n:
+        cnt = 0
+        while i &lt; n and s[i].isdigit():
+            cnt = cnt * 10 + int(s[i])
+            i += 1
+        ch = s[i]
+        i += 1
+        blocks.append((ch, max(1, cnt)))
+
+    k = len(blocks)
+
+    # 2. Считаем префиксные суммы длин в раскодированной строке (для координат x)
+    # pref[i] — сколько всего символов в раскодированной строке стоит СТРОГО ДО блока i
+    pref = [0] * (k + 1)
+    base_total_len = 0
+    for idx in range(k):
+        ch, cnt = blocks[idx]
+        pref[idx + 1] = pref[idx] + cnt
+        base_total_len += block_rle_len(cnt)
+
+    alphabet = ("A", "C", "G", "T")
+
+    best_min_len = float("inf")
+    best_min_op = ""
+
+    best_max_len = -float("inf")
+    best_max_op = ""
+
+    # Вспомогательная функция оценки локального изменения в окне [left_idx .. right_idx]
+    def check_mutation(left_idx, right_idx, modified_middle, op_str):
+        nonlocal best_min_len, best_min_op, best_max_len, best_max_op
+
+        # Старая длина затронутых блоков (от left_idx до right_idx включительно)
+        old_win_len = 0
+        for j in range(left_idx, right_idx + 1):
+            old_win_len += block_rle_len(blocks[j][1])
+
+        # Новая длина этих же блоков после мутации и возможной склейки
+        new_win_len = merge_and_measure(modified_middle)
+
+        # Итоговая длина всей строки после данной мутации
+        cur_total_len = base_total_len - old_win_len + new_win_len
+
+        if cur_total_len &lt; best_min_len:
+            best_min_len = cur_total_len
+            best_min_op = op_str
+        if cur_total_len &gt; best_max_len:
+            best_max_len = cur_total_len
+            best_max_op = op_str
+
+    # 3. Перебираем все блоки и проверяем мутации в локальном окне [i-1, i, i+1]
+    for i in range(k):
+        ch, cnt = blocks[i]
+        l_idx = max(0, i - 1)
+        r_idx = min(k - 1, i + 1)
+
+        left_part = [blocks[i - 1]] if i &gt; 0 else []
+        right_part = [blocks[i + 1]] if i + 1 &lt; k else []
+
+        # --- МУТАЦИЯ A: УДАЛЕНИЕ (2 x) ---
+        # Удаляем первый символ блока i (его номер pref[i] + 1)
+        pos_del = pref[i] + 1
+        mid_del = left_part + [(ch, cnt - 1)] + right_part
+        check_mutation(l_idx, r_idx, mid_del, f"2 {pos_del}")
+
+        # --- МУТАЦИЯ B: ВСТАВКА (1 x Z) ---
+        # B1. Вставка перед блоком i (слева ровно pref[i] символов)
+        pos_ins_before = pref[i]
+        for z in alphabet:
+            mid_ins = left_part + [(z, 1), (ch, cnt)] + right_part
+            check_mutation(l_idx, r_idx, mid_ins, f"1 {pos_ins_before} {z}")
+
+        # B2. Вставка внутрь блока i с отступом 1 или 2 (разрыв блока на части)
+        for offset in (1, 2):
+            if cnt &gt; offset:
+                pos_ins_in = pref[i] + offset
+                for z in alphabet:
+                    if z != ch:
+                        mid_ins = (
+                            left_part
+                            + [(ch, offset), (z, 1), (ch, cnt - offset)]
+                            + right_part
+                        )
+                        check_mutation(
+                            l_idx, r_idx, mid_ins, f"1 {pos_ins_in} {z}"
+                        )
+
+        # --- МУТАЦИЯ C: ЗАМЕНА (3 x Z) ---
+        # C1. Замена первого символа блока i (позиция pref[i] + 1)
+        pos_sub_first = pref[i] + 1
+        for z in alphabet:
+            if z != ch:
+                mid_sub = left_part + [(z, 1), (ch, cnt - 1)] + right_part
+                check_mutation(l_idx, r_idx, mid_sub, f"3 {pos_sub_first} {z}")
+
+        # C2. Замена последнего символа блока i (позиция pref[i] + cnt)
+        if cnt &gt;= 2:
+            pos_sub_last = pref[i] + cnt
+            for z in alphabet:
+                if z != ch:
+                    mid_sub = left_part + [(ch, cnt - 1), (z, 1)] + right_part
+                    check_mutation(
+                        l_idx, r_idx, mid_sub, f"3 {pos_sub_last} {z}"
+                    )
+
+        # C3. Замена символа внутри блока i (отступ 1 или 2 слева от начала блока)
+        for left_rem in (1, 2):
+            if cnt &gt;= left_rem + 2:
+                pos_sub_mid = pref[i] + left_rem + 1
+                right_rem = cnt - left_rem - 1
+                for z in alphabet:
+                    if z != ch:
+                        mid_sub = (
+                            left_part
+                            + [(ch, left_rem), (z, 1), (ch, right_rem)]
+                            + right_part
+                        )
+                        check_mutation(
+                            l_idx, r_idx, mid_sub, f"3 {pos_sub_mid} {z}"
+                        )
+
+    # Дополнительно проверяем вставку в самый конец всей строки (после блока k-1)
+    total_L = pref[k]
+    for z in alphabet:
+        check_mutation(k - 1, k - 1, [blocks[k - 1], (z, 1)], f"1 {total_L} {z}")
+
+    print(best_min_op)
+    print(best_max_op)
+
+
+if __name__ == "__main__":
+    solve()</code></pre>
+</section>
+
+<section class="task">
+  <h2>Разбор Задачи 4: «Антенна» (Решение на 100 баллов)</h2>
+
+  <h3>1. Переводим геометрию в игру «Домино» (Эйлеров путь в графе)</h3>
+  <p>Давайте нарисуем два фрагмента антенны, которые мы хотим состыковать друг с другом: Фрагмент <code>A</code> и Фрагмент <code>B</code>.</p>
+  <pre>       Фрагмент A                          Фрагмент B
+  |----|-- ... --|-------|         |-----|---- ... ----|---|
+  0   p_1       p_m     s_A        0    p_1           p_m s_B
+                 &lt;--R_A--&gt;         &lt;-L_B-&gt;</pre>
+  <p>Посмотрите внимательно на место стыка!</p>
+  <ul>
+    <li>У Фрагмента <code>A</code> после его <strong>последней</strong> перекладины остается пустой хвостик штанги справа длиной <code>R_A = s_A - p_{A, m_A}</code>.</li>
+    <li>У Фрагмента <code>B</code> перед его <strong>первой</strong> перекладиной есть пустой хвостик штанги слева длиной <code>L_B = p_{B, 1}</code>.</li>
+    <li>Когда мы вставляем начало Фрагмента <code>B</code> в конец Фрагмента <code>A</code>, расстояние между последней перекладиной <code>A</code> и первой перекладиной <code>B</code> складывается из этих двух хвостиков и становится равным: <code>R_A + L_B</code>.</li>
+  </ul>
+  <p>По условию задачи расстояние между <strong>любыми</strong> соседними перекладинами должно быть равно некоторому числу <code>D</code>. Значит, мы можем пристыковать Фрагмент <code>B</code> после Фрагмента <code>A</code> тогда и только тогда, когда:</p>
+  <p style="text-align: center; font-weight: bold;">R_A + L_B = D &nbsp;&hArr;&nbsp; R_A = D - L_B</p>
+  <p><strong>Эврика!</strong> Представьте, что каждый фрагмент <code>i</code> — это костяшка домино!</p>
+  <ul>
+    <li>На <strong>левой</strong> половинке костяшки <code>i</code> написано число <code>u_i = D - L_i</code>.</li>
+    <li>На <strong>правой</strong> половинке костяшки <code>i</code> написано число <code>v_i = R_i</code>.</li>
+  </ul>
+  <p>Тогда условие «Фрагмент <code>B</code> можно пристыковать к Фрагменту <code>A</code>» означает просто: <strong>число на правой половинке костяшки <code>A</code> (<code>R_A</code>) в точности равно числу на левой половинке костяшки <code>B</code> (<code>D - L_B</code>)</strong>!</p>
+  <p>А задача «собрать антенну из всех <code>n</code> фрагментов» превращается в классическую задачу из <strong>Урока 6</strong>:</p>
+  <blockquote>Дан ориентированный граф, где каждый фрагмент <code>i</code> — это ориентированное ребро из вершины <code>(D - L_i)</code> в вершину <code>R_i</code>. Нужно пройти по всем <code>n</code> ребрам графа ровно по одному разу (<strong>найти Эйлеров путь</strong>)!</blockquote>
+
+  <h3>2. Откуда узнать шаг D? (Два случая)</h3>
+  <h4>Случай 1: Хотя бы на одном фрагменте есть 2 или более перекладины (m<sub>i</sub> &ge; 2)</h4>
+  <p>Тогда мы сразу знаем шаг <code>D</code>! Ведь внутри этого фрагмента расстояние между соседними перекладинами уже равно <code>D = p_{i, 2} - p_{i, 1}</code>. Нам нужно лишь проверить, что внутри всех остальных фрагментов (где <code>m<sub>i</sub> &ge; 2</code>) все расстояния между соседними перекладинами точно такие же и равны этому <code>D</code>. Если хоть где-то расстояние другое — сразу выводим <code>No</code>.</p>
+
+  <h4>Случай 2: На ВСЕХ фрагментах ровно по одной перекладине (m<sub>i</sub> = 1)</h4>
+  <ul>
+    <li>Если фрагментов всего <code>n = 1</code> или <code>n = 2</code>, то перекладин всего 1 или 2. Между ними максимум один промежуток, его не с чем сравнивать! Поэтому ответ всегда <code>Yes</code> (выводим <code>1</code> или <code>1 2</code>).</li>
+    <li>А что, если <code>n &ge; 3</code> и на каждом фрагменте ровно 1 перекладина? Как угадать <code>D</code>? Посмотрим на <code>n - 1</code> мест стыковки: в каждом стыке участвует один левый хвостик <code>L</code> и один правый хвостик <code>R</code>, дающие в сумме <code>L + R = D</code>. Только самый первый левый хвостик <code>L<sub>first</sub></code> (у первого фрагмента) и самый последний правый хвостик <code>R<sub>last</sub></code> (у последнего фрагмента) не участвуют в стыках! А среди <code>n - 1</code> пар <code>(L, R)</code>, дающих в сумме <code>D</code>, <strong>самый маленький</strong> из участвующих <code>L</code> обязан стоять в паре с <strong>самым большим</strong> из участвующих <code>R</code>! Так как из всех <code>n</code> значений <code>L</code> мы выкинули только одно (<code>L<sub>first</sub></code>), то минимум среди оставшихся <code>n-1</code> значений <code>L</code> — это либо 1-й минимум всего массива <code>L</code> (<code>L<sub>min1</sub></code>), либо 2-й минимум (<code>L<sub>min2</sub></code>). Аналогично максимум среди оставшихся <code>R</code> — это либо 1-й максимум всего массива <code>R</code> (<code>R<sub>max1</sub></code>), либо 2-й максимум (<code>R<sub>max2</sub></code>). Значит, возможный шаг <code>D</code> гарантированно прячется среди <strong>всего 4 кандидатов</strong>:
+      <p style="text-align: center;">D &isin; { L<sub>min1</sub> + R<sub>max1</sub>, &nbsp; L<sub>min1</sub> + R<sub>max2</sub>, &nbsp; L<sub>min2</sub> + R<sub>max1</sub>, &nbsp; L<sub>min2</sub> + R<sub>max2</sub> }</p>
+      Мы просто проверим все 4 числа (запустив для каждого проверку Эйлерова пути за <code>O(n)</code>)!
+    </li>
+  </ul>
+
+  <h3>3. Как работает поиск Эйлерова пути (Алгоритм Хирхольцера)?</h3>
+  <p>Чтобы в ориентированном графе существовал путь, проходящий по всем ребрам ровно по одному разу:</p>
+  <ol>
+    <li>Для каждой вершины <code>v</code> посчитаем, сколько ребер из нее выходит (<code>out[v]</code>) и сколько в нее входит (<code>in[v]</code>).</li>
+    <li>В графе может быть максимум одна <strong>стартовая</strong> вершина, где <code>out[v] - in[v] = 1</code>, и максимум одна <strong>финишная</strong> вершина, где <code>in[v] - out[v] = 1</code>. У всех остальных вершин должно быть строго <code>in[v] = out[v]</code>.</li>
+    <li>Если таких вершин с разницей 1 нет вообще (у всех <code>in[v] = out[v]</code>), то это Эйлеров цикл — мы можем начать обход из любой вершины.</li>
+    <li>Запускаем обход (итеративный DFS со стеком): идем по ребрам, удаляя их за собой, а когда заходим в тупик — записываем номер пройденного ребра в ответ. В конце разворачиваем список ребер и проверяем, что мы прошли все <code>n</code> ребер (граф оказался связным)!</li>
+  </ol>
+
+  <h3>4. Построчный разбор кода на Python (100 баллов)</h3>
+  <pre><code>from collections import defaultdict
+import sys
+
+
+def find_eulerian_path(n, fragments, D):
+    """Пытается собрать антенну из n фрагментов при фиксированном шаге D.
+    Возвращает список номеров фрагментов в порядке сборки или None, если это
+    невозможно.
+    """
+    # Внутренние хвосты L и R, участвующие в стыках, не могут быть больше D,
+    # потому что D - L_B = R_A &gt;= 0 =&gt; L_B &lt;= D.
+    # В графе ребро i ведет из вершины u = D - L в вершину v = R.
+    adj = defaultdict(list)
+    in_deg = defaultdict(int)
+    out_deg = defaultdict(int)
+    nodes = set()
+
+    for L, R, frag_id in fragments:
+        u = D - L
+        v = R
+        adj[u].append((v, frag_id))
+        out_deg[u] += 1
+        in_deg[v] += 1
+        nodes.add(u)
+        nodes.add(v)
+
+    # 1. Проверяем полустепени захода и исхода всех вершин
+    start_node = None
+    end_node = None
+
+    for node in nodes:
+        diff = out_deg[node] - in_deg[node]
+        if diff == 1:
+            if start_node is not None:
+                return None  # Больше одной стартовой вершины — пути нет!
+            start_node = node
+        elif diff == -1:
+            if end_node is not None:
+                return None  # Больше одной финишной вершины — пути нет!
+            end_node = node
+        elif diff != 0:
+            return None  # Разница степеней больше 1 по модулю — пути нет!
+
+    # Если у всех вершин in_deg == out_deg (Эйлеров цикл),
+    # стартовать нужно с вершины, которая может быть началом антенны.
+    if start_node is None:
+        for L, R, frag_id in fragments:
+            start_node = D - L
+            break
+
+    # Проверим, что все ВНУТРЕННИЕ переходы в пути происходят по вершинам из [0, D].
+    # Вершина v &lt; 0 или v &gt; D означает, что R_A + L_B = D нарушило неотрицательность L или R!
+    # Единственные допустимые значения вне [0, D] — это start_node (если L_first &gt; D)
+    # или end_node (если R_last &gt; D), и через них можно пройти только в самом начале/конце!
+    for node in nodes:
+        if node &lt; 0 or node &gt; D:
+            if not (
+                (node == start_node and in_deg[node] == 0 and out_deg[node] == 1)
+                or (node == end_node and out_deg[node] == 0 and in_deg[node] == 1)
+            ):
+                return None
+
+    # 2. Итеративный алгоритм Хирхольцера для построения Эйлерова пути
+    # Указатель на текущее неиспользованное ребро для каждой вершины
+    head = {u: 0 for u in nodes}
+    vertex_stack = [start_node]
+    edge_stack = []
+    path_edges = []
+
+    while vertex_stack:
+        u = vertex_stack[-1]
+        if head[u] &lt; len(adj[u]):
+            v, frag_id = adj[u][head[u]]
+            head[u] += 1
+            vertex_stack.append(v)
+            edge_stack.append(frag_id)
+        else:
+            vertex_stack.pop()
+            if edge_stack:
+                path_edges.append(edge_stack.pop())
+
+    # Если мы обошли не все n ребер (граф несвязный), возвращаем None
+    if len(path_edges) != n:
+        return None
+
+    # Разворачиваем путь, так как ребра добавлялись при выходе из тупиков
+    path_edges.reverse()
+    return path_edges
+
+
+def solve():
+    input_data = sys.stdin.read().split()
+    if not input_data:
+        return
+
+    n = int(input_data[0])
+    idx = 1
+
+    fragments = []
+    fixed_D = None
+    possible = True
+
+    for i in range(1, n + 1):
+        m = int(input_data[idx])
+        s = int(input_data[idx + 1])
+        idx += 2
+
+        # Читаем позиции перекладин на i-м фрагменте
+        p = [int(input_data[idx + j]) for j in range(m)]
+        idx += m
+
+        # Если перекладин &gt;= 2, проверяем шаг внутри фрагмента
+        if m &gt;= 2:
+            cur_d = p[1] - p[0]
+            for j in range(2, m):
+                if p[j] - p[j - 1] != cur_d:
+                    possible = False
+            if fixed_D is None:
+                fixed_D = cur_d
+            elif fixed_D != cur_d:
+                possible = False
+
+        L = p[0]  # Расстояние от начала штанги до первой перекладины
+        R = s - p[-1]  # Расстояние от последней перекладины до конца штанги
+        fragments.append((L, R, i))
+
+    if not possible:
+        print("No")
+        return
+
+    # Тривиальный случай: если всего 1 или 2 перекладины во всей антенне (m_i = 1 и n &lt;= 2)
+    if fixed_D is None and n &lt;= 2:
+        print("Yes")
+        print(*(i for i in range(1, n + 1)))
+        return
+
+    # Формируем список кандидатов для шага D
+    candidate_Ds = set()
+    if fixed_D is not None:
+        candidate_Ds.add(fixed_D)
+    else:
+        # Все m_i == 1 и n &gt;= 3. Берем 2 минимума L и 2 максимума R
+        sorted_L = sorted(frag[0] for frag in fragments)
+        sorted_R = sorted((frag[1] for frag in fragments), reverse=True)
+        for l_val in sorted_L[:2]:
+            for r_val in sorted_R[:2]:
+                candidate_Ds.add(l_val + r_val)
+
+    # Проверяем каждого кандидата D
+    for D in candidate_Ds:
+        ans = find_eulerian_path(n, fragments, D)
+        if ans is not None:
+            print("Yes")
+            print(*(ans))
+            return
+
+    print("No")
+
+
+if __name__ == "__main__":
+    solve()</code></pre>
+</section>
+
+</body>
+</html>

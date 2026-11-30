@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Уроки 23–25: Оптимизации ДП, практикум и разбор задач</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 11.5pt; line-height: 1.5; color: #111;
+    max-width: 980px; margin: 0 auto; padding: 24px; background: #fff;
+  }
+  h1 {
+    font-size: 21pt; line-height: 1.2; margin: 32px 0 14px;
+    padding-bottom: 6px; border-bottom: 2px solid #333;
+    page-break-after: avoid; color: #1a3d6d;
+  }
+  h1:first-of-type { margin-top: 0; }
+  h2 {
+    font-size: 16pt; line-height: 1.25; margin: 24px 0 10px;
+    color: #1a3d6d; page-break-after: avoid;
+  }
+  h3 {
+    font-size: 13pt; line-height: 1.3; margin: 18px 0 8px;
+    color: #333; page-break-after: avoid;
+  }
+  h4 {
+    font-size: 11.5pt; line-height: 1.3; margin: 14px 0 6px;
+    color: #444; page-break-after: avoid;
+  }
+  p { margin: 0 0 10px; }
+  ul, ol { margin: 0 0 12px 24px; padding-left: 18px; }
+  li { margin-bottom: 5px; }
+  pre {
+    background: #f5f5f5; border: 1px solid #ddd; border-radius: 6px;
+    padding: 10px 12px; overflow-x: auto; white-space: pre-wrap;
+    word-break: break-word; font-family: Consolas, "Courier New", monospace;
+    font-size: 9.6pt; line-height: 1.35; page-break-inside: avoid;
+  }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    background: #f0f0f0; padding: 1px 3px; border-radius: 3px;
+    font-size: 0.95em;
+  }
+  pre code { background: transparent; padding: 0; }
+  blockquote {
+    border-left: 4px solid #999; margin: 12px 0; padding: 8px 12px;
+    background: #fafafa; color: #333;
+  }
+  table {
+    border-collapse: collapse; width: 100%; margin: 12px 0;
+    font-size: 10.2pt; page-break-inside: avoid;
+  }
+  th, td { border: 1px solid #bbb; padding: 6px 8px; vertical-align: top; text-align: left; }
+  th { background: #eee; }
+  hr { border: 0; border-top: 1px solid #ccc; margin: 24px 0; }
+  .note { color: #555; font-size: 10.3pt; font-style: italic; margin: 6px 0 0; }
+  .analogy {
+    background: #fff8e6; border: 1px solid #e8c56b;
+    border-radius: 6px; padding: 10px 14px; margin: 12px 0;
+    page-break-inside: avoid;
+  }
+  .analogy-title {
+    font-weight: 700; color: #8a6300; margin: 0 0 6px;
+    font-size: 11pt;
+  }
+  .warning {
+    background: #fdecec; border: 1px solid #e8a0a0;
+    border-radius: 6px; padding: 10px 14px; margin: 12px 0;
+    page-break-inside: avoid;
+  }
+  .warning-title {
+    font-weight: 700; color: #8a2020; margin: 0 0 6px;
+    font-size: 11pt;
+  }
+  .keyidea {
+    background: #f2f8f4; border: 1px solid #b8d9c4;
+    border-radius: 6px; padding: 10px 14px; margin: 12px 0;
+    page-break-inside: avoid;
+  }
+  .keyidea-title {
+    font-weight: 700; color: #1f5e3a; margin: 0 0 6px;
+    font-size: 11pt;
+  }
+  .formula {
+    background: #f7f9fc; border: 1px solid #d9e2ef; border-radius: 6px;
+    padding: 8px 12px; margin: 10px 0 12px; font-size: 10.8pt;
+    text-align: center;
+  }
+  .formula p { margin: 0 0 4px; }
+  .formula p:last-child { margin-bottom: 0; }
+  .sample { display: flex; gap: 14px; margin: 10px 0 12px; page-break-inside: avoid; }
+  .sample > div { flex: 1; min-width: 0; }
+  .sample-title { font-size: 10.5pt; font-weight: 600; color: #444; margin: 0 0 4px; }
+  @media print {
+    body { padding: 0; max-width: none; font-size: 11pt; }
+    pre { overflow: visible; }
+    h1 { page-break-before: always; }
+    h1:first-of-type { page-break-before: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Урок 23: Оптимизации динамического программирования</h1>
+
+<p><strong>Ключевая проблема.</strong> Мы уже умеем писать ДП. Но часто наивное решение имеет сложность <code>O(N²)</code> или <code>O(N·K)</code>, и на больших тестах оно падает по времени (TLE). Этот урок — про то, как срезать лишний множитель и превратить <code>O(N²)</code> в <code>O(N)</code> или <code>O(N log N)</code>.</p>
+
+<div class="keyidea">
+  <p class="keyidea-title">Главная мысль урока</p>
+  <p>Оптимизация ДП — это всегда ответ на вопрос: <em>«Зачем я пересчитываю одно и то же много раз? Могу ли я один раз посчитать что-то вспомогательное и потом брать готовенькое за O(1)?»</em></p>
+  <p>Сегодня мы разберём три главных инструмента:</p>
+  <ul>
+    <li><strong>Префиксные суммы</strong> — быстрая сумма на отрезке.</li>
+    <li><strong>Префиксные минимумы/максимумы</strong> — быстрый минимум на суффиксе или префиксе.</li>
+    <li><strong>Монотонная очередь (deque) и стек с минимумом</strong> — быстрый минимум на «скользящем окне».</li>
+  </ul>
+</div>
+
+<hr>
+
+<h2>Тема 1. Префиксные суммы</h2>
+
+<h3>1.1. Что это и зачем</h3>
+
+<p>Пусть дан массив <code>a[1..N]</code>. Мы хотим многократно отвечать на вопрос: «Чему равна сумма элементов на отрезке <code>[l, r]</code>?»</p>
+
+<p><strong>Наивно:</strong> пройти циклом от <code>l</code> до <code>r</code> и сложить. Это <code>O(N)</code> на запрос. Если запросов <code>Q = 10^5</code> и <code>N = 10^5</code>, получим <code>10^10</code> операций — TLE.</p>
+
+<div class="analogy">
+  <p class="analogy-title">Аналогия: километровые столбы на трассе</p>
+  <p>Представь, что ты едешь по трассе и на каждом километре стоит столб с надписью «сколько всего километров от начала». Чтобы узнать, сколько километров между столбом на 17-м км и столбом на 42-м км, не нужно ничего считать заново: просто <code>42 − 17 = 25</code>!</p>
+  <p>Префиксная сумма — это те же километровые столбы, только для чисел.</p>
+</div>
+
+<p><strong>Префиксная сумма:</strong></p>
+<div class="formula">
+  <p><code>prefix[0] = 0</code></p>
+  <p><code>prefix[i] = a[1] + a[2] + ... + a[i]</code></p>
+</div>
+
+<p>Тогда сумма на отрезке <code>[l, r]</code>:</p>
+<div class="formula">
+  <p><code>sum(l, r) = prefix[r] − prefix[l − 1]</code></p>
+</div>
+
+<p><strong>Сложность:</strong> <code>O(N)</code> на предпосчёт, <code>O(1)</code> на каждый запрос.</p>
+
+<pre><code># Построение
+prefix = [0] * (n + 1)
+for i in range(1, n + 1):
+    prefix[i] = prefix[i - 1] + a[i]
+
+# Запрос
+def range_sum(l, r):
+    return prefix[r] - prefix[l - 1]</code></pre>
+
+<h3>1.2. Оптимизация ДП: количество подотрезков с суммой K</h3>
+
+<p><strong>Задача.</strong> Дан массив <code>a[1..N]</code> (числа могут быть отрицательными). Сколько существует подотрезков <code>[l, r]</code> (с <code>1 ≤ l ≤ r ≤ N</code>), сумма элементов которых ровно <code>K</code>?</p>
+
+<p><strong>Наивное решение:</strong> перебрать все <code>l, r</code> и посчитать сумму. <code>O(N²)</code> или <code>O(N³)</code> — слишком медленно для <code>N = 10^5</code>.</p>
+
+<p><strong>Через префиксные суммы.</strong> Сумма на отрезке <code>[l, r]</code> — это <code>prefix[r] − prefix[l−1]</code>. Условие «сумма равна <code>K</code>» превращается в:</p>
+<div class="formula">
+  <p><code>prefix[r] − prefix[l−1] = K</code> ⟺ <code>prefix[l−1] = prefix[r] − K</code></p>
+</div>
+
+<p>То есть для каждого <code>r</code> нам нужно посчитать, сколько раз значение <code>prefix[r] − K</code> уже встречалось среди префиксов <code>prefix[0..r−1]</code>.</p>
+
+<p><strong>Идея:</strong> идём по массиву один раз и поддерживаем хеш-таблицу <code>count[value]</code> — сколько раз значение <code>value</code> встретилось среди префиксных сумм.</p>
+
+<pre><code>from collections import defaultdict
+
+def count_subarrays_with_sum_k(a, k):
+    n = len(a)
+    count = defaultdict(int)
+    count[0] = 1  # prefix[0] = 0
+    current = 0
+    answer = 0
+    for i in range(n):
+        current += a[i]            # это prefix[i+1]
+        answer += count[current - k]  # сколько раз встречался нужный префикс
+        count[current] += 1         # сам префикс тоже записываем
+    return answer</code></pre>
+
+<p><strong>Сложность:</strong> <code>O(N)</code> в среднем — каждая итерация работает за <code>O(1)</code> с хеш-таблицей.</p>
+
+<h3>1.3. Ручной прогон</h3>
+
+<p>Массив: <code>a = [1, 2, 3, −2, 1]</code>, <code>K = 3</code>.</p>
+
+<table>
+  <thead><tr><th>i</th><th>a[i]</th><th>prefix[i]</th><th>prefix[i] − K</th><th>count[prefix[i] − K]</th><th>answer</th><th>count после</th></tr></thead>
+  <tbody>
+    <tr><td>(старт)</td><td>—</td><td>0</td><td>—</td><td>—</td><td>0</td><td>{0:1}</td></tr>
+    <tr><td>1</td><td>1</td><td>1</td><td>−2</td><td>0</td><td>0</td><td>{0:1, 1:1}</td></tr>
+    <tr><td>2</td><td>2</td><td>3</td><td>0</td><td>1</td><td>1</td><td>{0:1, 1:1, 3:1}</td></tr>
+    <tr><td>3</td><td>3</td><td>6</td><td>3</td><td>1</td><td>2</td><td>{0:1, 1:1, 3:1, 6:1}</td></tr>
+    <tr><td>4</td><td>−2</td><td>4</td><td>1</td><td>1</td><td>3</td><td>{0:1, 1:1, 3:1, 6:1, 4:1}</td></tr>
+    <tr><td>5</td><td>1</td><td>5</td><td>2</td><td>0</td><td>3</td><td>{0:1, 1:1, 3:1, 6:1, 4:1, 5:1}</td></tr>
+  </tbody>
+</table>
+
+<p>Ответ: <strong>3</strong>. Проверка: подотрезки с суммой 3 — это <code>[1..2]</code> (1+2=3), <code>[3..3]</code> (3=3), <code>[2..4]</code> (2+3−2=3). Действительно три.</p>
+
+<h3>1.4. Максимальная сумма подотрезка (Kadane)</h3>
+
+<p><strong>Задача.</strong> Найти максимальную сумму среди всех подотрезков массива (числа могут быть отрицательными).</p>
+
+<p><strong>Классическое решение Kadane:</strong></p>
+
+<pre><code>def max_subarray_sum(a):
+    best = a[0]
+    current = a[0]
+    for i in range(1, len(a)):
+        # либо продолжаем текущий подотрезок, либо начинаем новый с a[i]
+        current = max(a[i], current + a[i])
+        best = max(best, current)
+    return best</code></pre>
+
+<p><strong>Альтернатива через префиксные минимумы:</strong> сумма на <code>[l, r]</code> = <code>prefix[r] − prefix[l−1]</code>. Чтобы максимизировать эту разность при фиксированном <code>r</code>, надо <strong>минимизировать</strong> <code>prefix[l−1]</code> по всем <code>l − 1 ∈ [0, r−1]</code>. Значит:</p>
+
+<pre><code>def max_subarray_sum_prefix(a):
+    n = len(a)
+    prefix = 0
+    min_prefix = 0
+    best = -10**18
+    for x in a:
+        prefix += x
+        best = max(best, prefix - min_prefix)
+        min_prefix = min(min_prefix, prefix)
+    return best</code></pre>
+
+<p>Эта идея — «поддерживать минимум на всём префиксе» — и есть зародыш следующей темы.</p>
+
+<hr>
+
+<h2>Тема 2. Префиксные минимумы/максимумы</h2>
+
+<h3>2.1. Идея</h3>
+
+<p>Пусть у нас есть массив <code>m[0..N]</code>, и мы многократно спрашиваем: «Каков минимум на префиксе <code>m[0..i]</code>?» Наивно — <code>O(N)</code> на запрос. Через предпосчёт массива <code>pref_min[i] = min(m[0], ..., m[i])</code> — <code>O(1)</code>.</p>
+
+<p>Аналогично для максимума: <code>pref_max[i] = max(m[0], ..., m[i])</code>.</p>
+
+<h3>2.2. Классическая ДП с префиксным минимумом: «кузнечик с ограничением»</h3>
+
+<p><strong>Задача.</strong> Кузнечик стоит на клетке 1 и хочет попасть в клетку <code>N</code>. Из клетки <code>i</code> он может прыгнуть на любую клетку <code>j</code> от <code>i+1</code> до <code>i+K</code>. Стоимость прыжка — <code>a[j]</code> (платим за приземление). Кузнечик начинает на клетке 1 бесплатно. Какая минимальная суммарная стоимость?</p>
+
+<p><strong>Наивное ДП:</strong></p>
+<pre><code>dp[i] = a[i] + min(dp[j]) для всех j в [i-K, i-1]
+</code></pre>
+<p>Сложность: <code>O(N·K)</code>. Если <code>K = N = 10^5</code>, это <code>10^10</code> — TLE.</p>
+
+<div class="keyidea">
+  <p class="keyidea-title">Наблюдение</p>
+  <p>Мы снова и снова ищем минимум на отрезке <code>[i−K, i−1]</code> фиксированной длины <code>K</code>. Это — «скользящее окно минимума». Длина окна постоянна! Значит, можно быстро поддерживать минимум.</p>
+</div>
+
+<h3>2.3. Скользящее окно минимума через монотонную очередь</h3>
+
+<p><strong>Задача.</strong> Дан массив <code>x[1..N]</code>. Для каждого <code>i</code> от <code>1</code> до <code>N</code> выведите минимум на отрезке <code>[i, i+K−1]</code> (окно длины <code>K</code>, скользит вправо).</p>
+
+<div class="analogy">
+  <p class="analogy-title">Аналогия: очередь в кассу, где сзади стоят «ненужные» люди</p>
+  <p>Представь, что в кассу стоит очередь из людей, у каждого — какое-то число на футболке. Мы ищем минимальное число в «окне» из <code>K</code> подряд идущих людей.</p>
+  <p>Если новый человек (справа) «не хуже» какого-то из стоящих в очереди (его число меньше или равно), то этот стоящий человек нам уже <em>никогда</em> не пригодится: пока он в окне, новый тоже в окне, но новый меньше. Значит, стоящего можно смело выгнать из очереди.</p>
+  <p>Кроме того, если кто-то вышел за пределы окна (окно сдвинулось вправо), его тоже надо выгнать — из головы очереди.</p>
+</div>
+
+<p><strong>Идея.</strong> Поддерживаем <code>deque</code> (двустороннюю очередь) <em>индексов</em>, в которой:</p>
+<ul>
+  <li>индексы идут по возрастанию (окно от головы к хвосту);</li>
+  <li>значения <code>x</code> по этим индексам идут по <strong>возрастанию</strong> (это не убывающая последовательность).</li>
+</ul>
+<p>Тогда минимум окна всегда стоит в голове очереди.</p>
+
+<pre><code>from collections import deque
+
+def sliding_window_minimum(x, k):
+    # x — список, k — размер окна
+    n = len(x)
+    dq = deque()  # храним ИНДЕКСЫ
+    result = []
+    for i in range(n):
+        # 1. Убираем индексы, вышедшие из окна слева
+        while dq and dq[0] &lt;= i - k:
+            dq.popleft()
+        # 2. Убираем с хвоста всех, кто "не лучше" нового x[i]
+        while dq and x[dq[-1]] &gt;= x[i]:
+            dq.pop()
+        # 3. Добавляем текущий индекс
+        dq.append(i)
+        # 4. Записываем минимум, если окно уже полное
+        if i &gt;= k - 1:
+            result.append(x[dq[0]])
+    return result</code></pre>
+
+<p><strong>Сложность:</strong> <code>O(N)</code> — каждый элемент заходит в deque ровно один раз и выходит ровно один раз. Итого <code>2N</code> операций с deque.</p>
+
+<h3>2.4. Ручной прогон скользящего минимума</h3>
+
+<p>Массив: <code>x = [2, 5, 1, 4, 3, 6]</code>, окно <code>K = 3</code>.</p>
+
+<table>
+  <thead><tr><th>i</th><th>x[i]</th><th>Действия</th><th>deque (индексы)</th><th>Минимум окна</th></tr></thead>
+  <tbody>
+    <tr><td>0</td><td>2</td><td>пусто, добавляем 0</td><td>[0]</td><td>—</td></tr>
+    <tr><td>1</td><td>5</td><td>x[0]=2 &lt; 5, не убираем; добавляем 1</td><td>[0, 1]</td><td>—</td></tr>
+    <tr><td>2</td><td>1</td><td>x[1]=5 &gt;= 1 → pop; x[0]=2 &gt;= 1 → pop; добавляем 2</td><td>[2]</td><td>x[2]=1</td></tr>
+    <tr><td>3</td><td>4</td><td>индекс 2 в окне [1,3], добавляем 3</td><td>[2, 3]</td><td>x[2]=1</td></tr>
+    <tr><td>4</td><td>3</td><td>x[3]=4 &gt;= 3 → pop; добавляем 4</td><td>[2, 4]</td><td>x[2]=1</td></tr>
+    <tr><td>5</td><td>6</td><td>индекс 2 вышел (2 ≤ 5−3=2 → убираем); x[4]=3 &lt; 6, добавляем 5</td><td>[4, 5]</td><td>x[4]=3</td></tr>
+  </tbody>
+</table>
+
+<p>Минимумы окон: <code>1, 1, 1, 3</code>. (Это минимумы окон <code>[0..2], [1..3], [2..4], [3..5]</code>.)</p>
+
+<h3>2.5. Возвращаемся к кузнечику</h3>
+
+<pre><code>from collections import deque
+
+def grasshopper_min_cost(a, k):
+    # a[0] — старт (не считаем), a[1..n-1] — приземления
+    n = len(a)
+    INF = 10**18
+    dp = [INF] * n
+    dp[0] = 0
+    dq = deque([0])  # храним индексы, dp по ним возрастает
+
+    for i in range(1, n):
+        # убираем индексы, которые вышли за пределы "i - k"
+        while dq and dq[0] &lt; i - k:
+            dq.popleft()
+        # минимум dp среди допустимых — в голове
+        dp[i] = a[i] + dp[dq[0]]
+        # поддерживаем монотонность dp
+        while dq and dp[dq[-1]] &gt;= dp[i]:
+            dq.pop()
+        dq.append(i)
+
+    return dp[n - 1]</code></pre>
+
+<p><strong>Сложность:</strong> <code>O(N)</code> вместо <code>O(N·K)</code>.</p>
+
+<hr>
+
+<h2>Тема 3. Стек с минимумом</h2>
+
+<h3>3.1. Постановка задачи</h3>
+
+<p>Нужно реализовать стек, который поддерживает:</p>
+<ul>
+  <li><code>push(x)</code> — положить <code>x</code> на вершину;</li>
+  <li><code>pop()</code> — снять верхний элемент;</li>
+  <li><code>top()</code> — посмотреть верхний;</li>
+  <li><strong><code>get_min()</code></strong> — вернуть минимальный элемент во всём стеке.</li>
+</ul>
+<p>Все операции — за <code>O(1)</code>.</p>
+
+<div class="analogy">
+  <p class="analogy-title">Аналогия: матрёшка с подсказками</p>
+  <p>Представь стопку матрёшек. У каждой матрёшки на боку написано не только её собственное число, но и минимум по всем матрёшкам <em>до неё включительно снизу</em>. Тогда, чтобы узнать минимум во всей стопке, достаточно посмотреть на верхнюю матрёшку — на ней уже написан минимум!</p>
+</div>
+
+<h3>3.2. Идея</h3>
+
+<p>Храним два массива (или два стека):</p>
+<ul>
+  <li><code>values</code> — сами значения;</li>
+  <li><code>mins</code> — на позиции <code>i</code> хранится минимум по всем <code>values[0..i]</code>.</li>
+</ul>
+
+<p>Когда делаем <code>push(x)</code>:</p>
+<ul>
+  <li><code>values.append(x)</code>;</li>
+  <li><code>mins.append(min(mins[-1], x) if mins else x)</code>.</li>
+</ul>
+
+<p>Когда <code>pop()</code>: удаляем с обоих концов. <code>get_min()</code>: <code>mins[-1]</code>.</p>
+
+<pre><code>class MinStack:
+    def __init__(self):
+        self.values = []
+        self.mins = []
+
+    def push(self, x):
+        self.values.append(x)
+        if self.mins:
+            self.mins.append(min(self.mins[-1], x))
+        else:
+            self.mins.append(x)
+
+    def pop(self):
+        self.values.pop()
+        self.mins.pop()
+
+    def top(self):
+        return self.values[-1]
+
+    def get_min(self):
+        return self.mins[-1]</code></pre>
+
+<h3>3.3. Применение в ДП</h3>
+
+<p>Стек с минимумом напрямую в ДП используется редко (чаще — монотонная очередь). Но есть важное родственное применение: <strong>монотонный стек</strong>.</p>
+
+<p><strong>Монотонный стек</strong> — это стек, в котором значения идут по возрастанию (или убыванию). Когда добавляем новый элемент, «выталкиваем» из стека все элементы, которые его нарушают.</p>
+
+<p><strong>Задача-пример.</strong> Дан массив. Для каждого элемента найти ближайший слева элемент, который строго меньше текущего (или −1, если такого нет).</p>
+
+<pre><code>def prev_smaller(a):
+    n = len(a)
+    result = [-1] * n
+    stack = []  # храним индексы, a по ним возрастает
+    for i in range(n):
+        while stack and a[stack[-1]] &gt;= a[i]:
+            stack.pop()
+        if stack:
+            result[i] = stack[-1]
+        stack.append(i)
+    return result</code></pre>
+
+<p>Сложность <code>O(N)</code>. Этот приём используется в сложных ДП (например, «максимальная площадь прямоугольника в гистограмме», ДП по монотонному стеку на массивах).</p>
+
+<hr>
+
+<h2>Тема 4. Сводная таблица оптимизаций</h2>
+
+<table>
+  <thead>
+    <tr><th>Инструмент</th><th>Что даёт</th><th>Предпосчёт</th><th>Запрос</th><th>Типичное применение</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Префиксные суммы</td><td>Сумма на <code>[l, r]</code></td><td><code>O(N)</code></td><td><code>O(1)</code></td><td>Количество подотрезков с суммой, разностные массивы</td></tr>
+    <tr><td>Префиксный минимум/максимум</td><td>min/max на <code>[0, i]</code></td><td><code>O(N)</code></td><td><code>O(1)</code></td><td>Kadane, задачи с «до текущего момента»</td></tr>
+    <tr><td>Монотонная очередь (deque)</td><td>min/max на скользящем окне</td><td><code>O(N)</code></td><td><code>O(1)</code> амортизированно</td><td>Кузнечик с прыжками не длиннее K, оптимизация ДП с окном</td></tr>
+    <tr><td>Стек с минимумом</td><td>min во всём стеке</td><td><code>O(1)</code> на push</td><td><code>O(1)</code></td><td>Задачи на скобочные последовательности, «откат» состояний</td></tr>
+    <tr><td>Монотонный стек</td><td>Ближайший меньший/больший</td><td><code>O(N)</code></td><td><code>O(1)</code></td><td>Гистограммы, задачи «сколько подотрезков»</td></tr>
+  </tbody>
+</table>
+
+<h3>Типичные ошибки</h3>
+<table>
+  <thead><tr><th>Ошибка</th><th>Последствие</th></tr></thead>
+  <tbody>
+    <tr><td>В sliding window забыли удалить устаревший индекс из головы deque</td><td>Минимум «застревает» на элементе, который уже вне окна → WA</td></tr>
+    <tr><td>В sliding window сравнение <code>&gt;</code> вместо <code>&gt;=</code></td><td>Не ломает ответ, но может привести к лишним элементам в deque</td></tr>
+    <tr><td>В префиксных суммах не инициализировали <code>prefix[0] = 0</code></td><td>Теряем подотрезки, начинающиеся с 1-го элемента</td></tr>
+    <tr><td>В count_subarrays забыли <code>count[0] = 1</code></td><td>Не учитываем подотрезки с самого начала — WA</td></tr>
+    <tr><td>Используют <code>list.pop(0)</code> вместо <code>deque.popleft()</code></td><td>Каждый pop сдвигает массив — TLE</td></tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h1>Урок 24: Практикум по сложному ДП</h1>
+
+<p>Здесь мы разберём 6 классических задач «сложного» ДП. Все они встречаются на олимпиадах и в реальных интервью. Учимся:</p>
+<ul>
+  <li>правильно выбирать <strong>состояние</strong> (что хранить в <code>dp[i][...]</code>);</li>
+  <li>выписывать <strong>переходы</strong>;</li>
+  <li>восстанавливать <strong>ответ</strong> (не только значение, но и сам путь);</li>
+  <li>видеть, где можно применить <strong>оптимизации из Урока 23</strong>.</li>
+</ul>
+
+<hr>
+
+<h2>Задача 1. Рюкзак 0/1 с восстановлением ответа</h2>
+
+<p><strong>Условие.</strong> Дано <code>N</code> предметов, у каждого — вес <code>w[i]</code> и стоимость <code>c[i]</code>. Есть рюкзак грузоподъёмности <code>W</code>. Каждый предмет можно взять либо 0, либо 1 раз. Максимизировать суммарную стоимость. Дополнительно вывести, <em>какие</em> предметы взять.</p>
+
+<h3>Состояние</h3>
+<p><code>dp[i][j]</code> — максимальная стоимость, которую можно набрать из первых <code>i</code> предметов при грузоподъёмности ровно <code>j</code>.</p>
+
+<h3>Переходы</h3>
+<ul>
+  <li>Не берём предмет <code>i</code>: <code>dp[i][j] = dp[i−1][j]</code>.</li>
+  <li>Берём предмет <code>i</code> (если <code>w[i] ≤ j</code>): <code>dp[i][j] = max(dp[i][j], dp[i−1][j − w[i]] + c[i])</code>.</li>
+</ul>
+
+<h3>Восстановление</h3>
+<p>Идём с конца <code>i = N, j = W</code>. Если <code>dp[i][j] == dp[i−1][j]</code> — предмет <code>i</code> не взят. Иначе — взят; тогда <code>j -= w[i]</code>.</p>
+
+<pre><code>def knapsack(n, W, w, c):
+    # 1-indexed для удобства, w[1..n], c[1..n]
+    dp = [[0] * (W + 1) for _ in range(n + 1)]
+    for i in range(1, n + 1):
+        for j in range(W + 1):
+            dp[i][j] = dp[i - 1][j]
+            if w[i] &lt;= j:
+                dp[i][j] = max(dp[i][j], dp[i - 1][j - w[i]] + c[i])
+
+    # Восстановление
+    taken = []
+    j = W
+    for i in range(n, 0, -1):
+        if dp[i][j] != dp[i - 1][j]:
+            taken.append(i)
+            j -= w[i]
+    taken.reverse()
+    return dp[n][W], taken</code></pre>
+
+<p><strong>Сложность:</strong> <code>O(N·W)</code> по времени и памяти. Если <code>N·W = 10^8</code> — это предел, стоит применить оптимизацию памяти.</p>
+
+<h3>Оптимизация памяти: 1D массив</h3>
+<p>Заметим: <code>dp[i]</code> зависит только от <code>dp[i−1]</code>. Можно хранить один массив. <strong>Важно:</strong> идти по <code>j</code> нужно <strong>справа налево</strong>, чтобы не перезаписать значение, которое понадобится на этом же шаге.</p>
+
+<pre><code>def knapsack_1d(n, W, w, c):
+    dp = [0] * (W + 1)
+    for i in range(1, n + 1):
+        for j in range(W, w[i] - 1, -1):  # СПРАВА НАЛЕВО!
+            dp[j] = max(dp[j], dp[j - w[i]] + c[i])
+    return dp[W]</code></pre>
+
+<div class="warning">
+  <p class="warning-title">⚠️ Самая частая ошибка</p>
+  <p>Если пройти по <code>j</code> слева направо в 1D-версии, то <code>dp[j − w[i]]</code> уже будет обновлён на текущем шаге — и мы «возьмём предмет i дважды». Это задача «неограниченный рюкзак», а не 0/1!</p>
+</div>
+
+<hr>
+
+<h2>Задача 2. Наибольшая общая подпоследовательность (LCS)</h2>
+
+<p><strong>Условие.</strong> Даны две строки <code>s</code> и <code>t</code>. Найти длину наибольшей общей подпоследовательности. Подпоследовательность — это последовательность символов, получаемая удалением части символов <em>без изменения порядка</em>. Например, для <code>s = "ABCBDAB"</code> и <code>t = "BDCABA"</code> LCS = <code>"BCBA"</code>, длина 4.</p>
+
+<h3>Состояние</h3>
+<p><code>dp[i][j]</code> — длина LCS для префиксов <code>s[1..i]</code> и <code>t[1..j]</code>.</p>
+
+<h3>Переходы</h3>
+<ul>
+  <li>Если <code>s[i] == t[j]</code>: <code>dp[i][j] = dp[i−1][j−1] + 1</code> — берём оба символа.</li>
+  <li>Иначе: <code>dp[i][j] = max(dp[i−1][j], dp[i][j−1])</code> — отбрасываем один из символов.</li>
+</ul>
+
+<pre><code>def lcs_length(s, t):
+    n, m = len(s), len(t)
+    dp = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            if s[i - 1] == t[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1] + 1
+            else:
+                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])
+    return dp[n][m]
+
+
+def lcs_reconstruct(s, t):
+    n, m = len(s), len(t)
+    dp = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            if s[i - 1] == t[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1] + 1
+            else:
+                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])
+
+    # Восстановление
+    result = []
+    i, j = n, m
+    while i &gt; 0 and j &gt; 0:
+        if s[i - 1] == t[j - 1]:
+            result.append(s[i - 1])
+            i -= 1
+            j -= 1
+        elif dp[i - 1][j] &gt;= dp[i][j - 1]:
+            i -= 1
+        else:
+            j -= 1
+    result.reverse()
+    return "".join(result)</code></pre>
+
+<p><strong>Сложность:</strong> <code>O(N·M)</code> по времени. Для <code>N = M = 5000</code> это 25 миллионов — терпимо. Для <code>10^5</code> — уже нет.</p>
+
+<h3>Ручной прогон на маленьком примере</h3>
+<p><code>s = "AB"</code>, <code>t = "BA"</code>.</p>
+
+<table>
+  <thead><tr><th></th><th>""</th><th>B</th><th>A</th></tr></thead>
+  <tbody>
+    <tr><td>""</td><td>0</td><td>0</td><td>0</td></tr>
+    <tr><td>A</td><td>0</td><td>0</td><td>1</td></tr>
+    <tr><td>B</td><td>0</td><td>1</td><td>1</td></tr>
+  </tbody>
+</table>
+
+<p>Ответ: 1 (LCS = "A" или "B"). Восстановление: <code>dp[2][2] = 1</code>. <code>s[1]=B, t[1]=A</code> — не равны. <code>dp[1][2]=1 &gt;= dp[2][1]=1</code> → идём в <code>i=1</code>. <code>s[0]=A, t[1]=A</code> — равны, добавляем "A", <code>i=0, j=1</code>. Стоп. Результат "A". ✓</p>
+
+<hr>
+
+<h2>Задача 3. Редакционное расстояние (Левенштейн)</h2>
+
+<p><strong>Условие.</strong> Даны две строки <code>s</code> и <code>t</code>. Найти минимальное количество операций, чтобы превратить <code>s</code> в <code>t</code>. Разрешены:</p>
+<ul>
+  <li>вставка символа;</li>
+  <li>удаление символа;</li>
+  <li>замена символа.</li>
+</ul>
+
+<h3>Состояние</h3>
+<p><code>dp[i][j]</code> — минимальное число операций, чтобы превратить <code>s[1..i]</code> в <code>t[1..j]</code>.</p>
+
+<h3>Переходы</h3>
+<ul>
+  <li>Если <code>s[i] == t[j]</code>: <code>dp[i][j] = dp[i−1][j−1]</code> (символы совпали — ничего делать не надо).</li>
+  <li>Иначе: <code>dp[i][j] = 1 + min(dp[i−1][j], dp[i][j−1], dp[i−1][j−1])</code> — соответственно удаление, вставка, замена.</li>
+</ul>
+
+<p><strong>База:</strong> <code>dp[0][j] = j</code> (вставить <code>j</code> символов), <code>dp[i][0] = i</code> (удалить <code>i</code> символов).</p>
+
+<pre><code>def edit_distance(s, t):
+    n, m = len(s), len(t)
+    dp = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(n + 1):
+        dp[i][0] = i
+    for j in range(m + 1):
+        dp[0][j] = j
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            if s[i - 1] == t[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1]
+            else:
+                dp[i][j] = 1 + min(
+                    dp[i - 1][j],     # удаление s[i]
+                    dp[i][j - 1],     # вставка t[j]
+                    dp[i - 1][j - 1]  # замена
+                )
+    return dp[n][m]</code></pre>
+
+<p><strong>Сложность:</strong> <code>O(N·M)</code>.</p>
+
+<h3>Ручной прогон: «кот» → «ток»</h3>
+
+<table>
+  <thead><tr><th></th><th>""</th><th>т</th><th>о</th><th>к</th></tr></thead>
+  <tbody>
+    <tr><td>""</td><td>0</td><td>1</td><td>2</td><td>3</td></tr>
+    <tr><td>к</td><td>1</td><td>1</td><td>2</td><td>2</td></tr>
+    <tr><td>о</td><td>2</td><td>2</td><td>1</td><td>2</td></tr>
+    <tr><td>т</td><td>3</td><td>2</td><td>2</td><td>2</td></tr>
+  </tbody>
+</table>
+
+<p>Ответ: 2. Проверка: «кот» → «ток» за 2 замены? Нет: «кот» → (замена к→т) → «тот» → (замена т→к) → «ток». Две замены. ✓</p>
+
+<hr>
+
+<h2>Задача 4. Разбиение строки на палиндромы (минимальное число частей)</h2>
+
+<p><strong>Условие.</strong> Дана строка <code>s</code>. Разрезать её на минимальное число кусков так, чтобы каждый кусок был палиндромом.</p>
+
+<p><strong>Пример:</strong> <code>"aab"</code> → <code>["aa", "b"]</code>, ответ 2.</p>
+
+<h3>Шаг 1: предпосчёт — какие подстроки палиндромы?</h3>
+<p>Заведём <code>is_pal[l][r]</code> — <code>True</code>, если <code>s[l..r]</code> — палиндром.</p>
+
+<pre><code>def precompute_palindromes(s):
+    n = len(s)
+    is_pal = [[False] * n for _ in range(n)]
+    for i in range(n):
+        is_pal[i][i] = True
+    for i in range(n - 1):
+        if s[i] == s[i + 1]:
+            is_pal[i][i + 1] = True
+    for length in range(3, n + 1):
+        for l in range(n - length + 1):
+            r = l + length - 1
+            if s[l] == s[r] and is_pal[l + 1][r - 1]:
+                is_pal[l][r] = True
+    return is_pal</code></pre>
+
+<p><strong>Сложность:</strong> <code>O(N²)</code>.</p>
+
+<h3>Шаг 2: собственно ДП</h3>
+<p><code>dp[i]</code> = минимальное число палиндромов, на которые разбивается <code>s[0..i−1]</code>.</p>
+<div class="formula">
+  <p><code>dp[i] = min(dp[j] + 1) для всех j &lt; i, где s[j..i−1] — палиндром</code></p>
+</div>
+
+<pre><code>def min_palindrome_partition(s):
+    n = len(s)
+    is_pal = precompute_palindromes(s)
+    INF = 10**9
+    dp = [INF] * (n + 1)
+    dp[0] = 0
+    for i in range(1, n + 1):
+        for j in range(i):
+            if is_pal[j][i - 1]:
+                dp[i] = min(dp[i], dp[j] + 1)
+    return dp[n]</code></pre>
+
+<p><strong>Сложность:</strong> <code>O(N²)</code> — предпосчёт + ДП.</p>
+
+<h3>Ручной прогон: «aab»</h3>
+<p><code>is_pal</code>: (0,0), (1,1), (2,2), (0,1) — палиндромы. (1,2) — «ab» нет. (0,2) — «aab» нет.</p>
+
+<table>
+  <thead><tr><th>i</th><th>dp[i]</th><th>Обоснование</th></tr></thead>
+  <tbody>
+    <tr><td>0</td><td>0</td><td>база</td></tr>
+    <tr><td>1</td><td>1</td><td>"a" — палиндром, dp[0]+1</td></tr>
+    <tr><td>2</td><td>1</td><td>"aa" — палиндром, dp[0]+1</td></tr>
+    <tr><td>3</td><td>2</td><td>"aab": j=1 (s[1..2]="ab" — нет); j=2 (s[2..2]="b" — да, dp[2]+1 = 2). Итог: 2</td></tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2>Задача 5. Задача коммивояжёра (ДП по подмножествам)</h2>
+
+<p><strong>Условие.</strong> Дано <code>N</code> городов (<code>N ≤ 18</code>) и матрица расстояний <code>d[i][j]</code>. Найти минимальную длину пути, который начинается в городе 0, посещает все города ровно по одному разу и возвращается в 0.</p>
+
+<h3>Почему не перебор?</h3>
+<p>Полный перебор — <code>N!</code>. Для <code>N = 18</code> это <code>6.4 · 10^15</code> — невозможно. Нужно ДП по подмножествам: <code>2^N · N²</code> ≈ <code>10^8</code> для <code>N = 18</code> — на грани, но реально.</p>
+
+<h3>Состояние</h3>
+<p><code>dp[mask][v]</code> — минимальная длина пути, который посетил вершины из <code>mask</code> и остановился в <code>v</code> (причём <code>v ∈ mask</code>).</p>
+
+<h3>Переход</h3>
+<p>Чтобы попасть в <code>dp[mask][v]</code>, мы пришли из какой-то <code>u ∈ mask \ {v}</code>:</p>
+<div class="formula">
+  <p><code>dp[mask][v] = min<sub>u ∈ mask\{v}</sub> (dp[mask\{v}][u] + d[u][v])</code></p>
+</div>
+
+<h3>База</h3>
+<p><code>dp[{0}][0] = 0</code>, всё остальное = ∞.</p>
+
+<h3>Ответ</h3>
+<p><code>min<sub>v ≠ 0</sub> (dp[(1<<N)−1][v] + d[v][0])</code>.</p>
+
+<pre><code>def tsp(n, d):
+    full = (1 &lt;&lt; n) - 1
+    INF = 10**18
+    dp = [[INF] * n for _ in range(1 &lt;&lt; n)]
+    dp[1][0] = 0
+
+    for mask in range(1 &lt;&lt; n):
+        if not (mask &amp; 1):
+            continue  # город 0 всегда должен быть в mask
+        for v in range(n):
+            if not (mask &amp; (1 &lt;&lt; v)):
+                continue
+            if dp[mask][v] == INF:
+                continue
+            for u in range(n):
+                if mask &amp; (1 &lt;&lt; u):
+                    continue
+                new_mask = mask | (1 &lt;&lt; u)
+                new_cost = dp[mask][v] + d[v][u]
+                if new_cost &lt; dp[new_mask][u]:
+                    dp[new_mask][u] = new_cost
+
+    best = INF
+    for v in range(1, n):
+        if dp[full][v] + d[v][0] &lt; best:
+            best = dp[full][v] + d[v][0]
+    return best</code></pre>
+
+<p><strong>Сложность:</strong> <code>O(2^N · N²)</code> — для <code>N = 18</code> около <code>6 · 10^7</code>.</p>
+
+<div class="warning">
+  <p class="warning-title">⚠️ Типичные ошибки в bitmask DP</p>
+  <ul>
+    <li><code>full = (1 &lt;&lt; n) − 1</code> — не забываем про сдвиг!</li>
+    <li>При инициализации <code>dp[1][0] = 0</code> — это маска, в которой только город 0 (бит 0 = 1).</li>
+    <li>При переборе <code>u</code> пропускаем уже посещённые — <code>if mask &amp; (1 &lt;&lt; u): continue</code>.</li>
+  </ul>
+</div>
+
+<hr>
+
+<h2>Задача 6. «Прыжки по доске с префиксным минимумом»</h2>
+
+<p><strong>Условие.</strong> Дана последовательность <code>a[1..N]</code>. Стоим в клетке 1 (стоимость 0). Из <code>i</code> прыгаем в любую <code>j</code> от <code>i+1</code> до <code>min(N, i+K)</code>, стоимость прыжка — <code>a[j]</code>. Найти минимальную стоимость пути до <code>N</code>.</p>
+
+<p>Это знакомая задача «кузнечика» из Урока 23. Только теперь делаем <strong>решение двумя способами</strong> и сравниваем:</p>
+
+<h3>Решение 1: наивное O(N·K)</h3>
+<pre><code>def solve_naive(a, k):
+    n = len(a)
+    INF = 10**18
+    dp = [INF] * n
+    dp[0] = 0
+    for i in range(1, n):
+        for j in range(max(0, i - k), i):
+            dp[i] = min(dp[i], dp[j] + a[i])
+    return dp[n - 1]</code></pre>
+
+<h3>Решение 2: с монотонной очередью O(N)</h3>
+<pre><code>from collections import deque
+
+def solve_deque(a, k):
+    n = len(a)
+    INF = 10**18
+    dp = [INF] * n
+    dp[0] = 0
+    dq = deque([0])
+    for i in range(1, n):
+        while dq and dq[0] &lt; i - k:
+            dq.popleft()
+        dp[i] = a[i] + dp[dq[0]]
+        while dq and dp[dq[-1]] &gt;= dp[i]:
+            dq.pop()
+        dq.append(i)
+    return dp[n - 1]</code></pre>
+
+<p><strong>Сравнение:</strong> при <code>N = K = 10^5</code>:
+<ul>
+  <li>Наивное: <code>10^10</code> операций — TLE.</li>
+  <li>С deque: <code>O(N) = 10^5</code> — укладывается в миллисекунды.</li>
+</ul></p>
+
+<hr>
+
+<h2>Итоговая таблица сложностей</h2>
+
+<table>
+  <thead>
+    <tr><th>Задача</th><th>Состояние</th><th>Время</th><th>Память</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Рюкзак 0/1</td><td><code>dp[i][j]</code></td><td><code>O(N·W)</code></td><td><code>O(N·W)</code> или <code>O(W)</code></td></tr>
+    <tr><td>LCS</td><td><code>dp[i][j]</code></td><td><code>O(N·M)</code></td><td><code>O(N·M)</code></td></tr>
+    <tr><td>Редакционное расстояние</td><td><code>dp[i][j]</code></td><td><code>O(N·M)</code></td><td><code>O(N·M)</code></td></tr>
+    <tr><td>Палиндромное разбиение</td><td><code>dp[i]</code> + <code>is_pal</code></td><td><code>O(N²)</code></td><td><code>O(N²)</code></td></tr>
+    <tr><td>Коммивояжёр</td><td><code>dp[mask][v]</code></td><td><code>O(2^N · N²)</code></td><td><code>O(2^N · N)</code></td></tr>
+    <tr><td>Кузнечик с K</td><td><code>dp[i]</code></td><td><code>O(N)</code> с deque</td><td><code>O(N)</code></td></tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h1>Урок 25: Разбор задач на динамическое программирование</h1>
+
+<p>Финальный урок. Здесь — 4 олимпиадные задачи с полным разбором: условие, идея, код, сложность, типичные ошибки. Учимся <em>узнавать</em> ДП в условии и выбирать правильное состояние.</p>
+
+<hr>
+
+<h2>Задача 1. «Максимальная сумма без соседей»</h2>
+
+<p><strong>Условие.</strong> Дан массив <code>a[1..N]</code> из натуральных чисел. Выбрать подмножество индексов так, чтобы:</p>
+<ul>
+  <li>сумма была максимальной;</li>
+  <li>нельзя брать два соседних элемента.</li>
+</ul>
+<p>Например, для <code>a = [3, 2, 5, 10, 7]</code> ответ 15 (<code>3 + 5 + 7</code> или <code>2 + 10 + ...</code> — нет, 2 + 10 + 3 нельзя, индексы 1 и 3 не соседние, но там сумма 12; проверим все: 3+5+7=15, 3+10=13, 2+10+3? нельзя 2 и 10 и 3 — индексы 1,3,0 — индексы 0 и 2 и 4 → 3+5+7=15 — верно).</p>
+
+<h3>Состояние</h3>
+<p><code>dp[i]</code> — максимальная сумма, выбираемая из первых <code>i</code> элементов.</p>
+
+<h3>Переходы</h3>
+<ul>
+  <li>Не берём <code>a[i]</code>: <code>dp[i] = dp[i−1]</code>.</li>
+  <li>Берём <code>a[i]</code>: <code>dp[i] = dp[i−2] + a[i]</code>.</li>
+</ul>
+
+<div class="formula">
+  <p><code>dp[i] = max(dp[i−1], dp[i−2] + a[i])</code></p>
+</div>
+
+<p><strong>База:</strong> <code>dp[0] = 0</code>, <code>dp[1] = a[1]</code>.</p>
+
+<pre><code>def max_sum_no_adjacent(a):
+    n = len(a)
+    if n == 0:
+        return 0
+    prev2 = 0
+    prev1 = a[0]
+    for i in range(1, n):
+        current = max(prev1, prev2 + a[i])
+        prev2 = prev1
+        prev1 = current
+    return prev1</code></pre>
+
+<p><strong>Сложность:</strong> <code>O(N)</code> времени, <code>O(1)</code> памяти.</p>
+
+<h3>Ручной прогон</h3>
+<p><code>a = [3, 2, 5, 10, 7]</code>:</p>
+<table>
+  <thead><tr><th>i</th><th>a[i]</th><th>prev2</th><th>prev1</th><th>current</th></tr></thead>
+  <tbody>
+    <tr><td>0</td><td>3</td><td>—</td><td>3</td><td>—</td></tr>
+    <tr><td>1</td><td>2</td><td>0</td><td>3</td><td>max(3, 0+2)=3</td></tr>
+    <tr><td>2</td><td>5</td><td>3</td><td>3</td><td>max(3, 3+5)=8</td></tr>
+    <tr><td>3</td><td>10</td><td>3</td><td>8</td><td>max(8, 3+10)=13</td></tr>
+    <tr><td>4</td><td>7</td><td>8</td><td>13</td><td>max(13, 8+7)=15</td></tr>
+  </tbody>
+</table>
+<p>Ответ: 15. ✓</p>
+
+<h3>Восстановление ответа</h3>
+<p>Заведём массив <code>dp[0..N]</code> полностью. Идём с конца: если <code>dp[i] == dp[i−1]</code> — не берём; иначе берём и перескакиваем на <code>i−2</code>.</p>
+
+<hr>
+
+<h2>Задача 2. «Монетки» (неограниченный рюкзак)</h2>
+
+<p><strong>Условие.</strong> Даны монеты достоинств <code>c[1..K]</code>. Сколько существует способов набрать сумму <code>S</code>? Каждую монету можно брать неограниченно. Порядок монет не важен.</p>
+
+<p><strong>Пример:</strong> монеты <code>[1, 2, 5]</code>, <code>S = 5</code>. Ответ: 4 (<code>5; 2+2+1; 2+1+1+1; 1+1+1+1+1</code>).</p>
+
+<h3>Состояние</h3>
+<p><code>dp[s]</code> — количество способов набрать сумму <code>s</code>.</p>
+
+<h3>Ключевая идея: порядок циклов</h3>
+<p>Чтобы каждая комбинация считалась ровно один раз, монеты должны быть в <strong>внешнем</strong> цикле, а сумма — во <strong>внутреннем</strong>:</p>
+
+<pre><code>def count_ways(coins, S):
+    dp = [0] * (S + 1)
+    dp[0] = 1
+    for c in coins:
+        for s in range(c, S + 1):
+            dp[s] += dp[s - c]
+    return dp[S]</code></pre>
+
+<p><strong>Почему монеты снаружи?</strong> Мы фиксируем: «сначала используем только монету 1, потом добавляем монету 2, потом 5...». Каждая комбинация при этом учитывается ровно один раз.</p>
+
+<div class="warning">
+  <p class="warning-title">⚠️ Типичная ошибка</p>
+  <p>Если поменять циклы местами (сумма снаружи, монеты внутри), получим <em>количество упорядоченных</em> наборов — это другая задача! Для <code>S = 5, coins = [1,2,5]</code> упорядоченных наборов 9, а не 4.</p>
+</div>
+
+<h3>Ручной прогон</h3>
+<p>coins = [1,2,5], S=5:</p>
+<table>
+  <thead><tr><th>Монета</th><th>dp после обработки</th></tr></thead>
+  <tbody>
+    <tr><td>старт</td><td>[1, 0, 0, 0, 0, 0]</td></tr>
+    <tr><td>1</td><td>[1, 1, 1, 1, 1, 1]</td></tr>
+    <tr><td>2</td><td>[1, 1, 2, 2, 3, 3]</td></tr>
+    <tr><td>5</td><td>[1, 1, 2, 2, 3, 4]</td></tr>
+  </tbody>
+</table>
+<p>Ответ: 4. ✓</p>
+
+<p><strong>Сложность:</strong> <code>O(K·S)</code>.</p>
+
+<hr>
+
+<h2>Задача 3. «Спуск с горы» (ДП + восстановление пути)</h2>
+
+<p><strong>Условие.</strong> Дана треугольная таблица чисел:</p>
+<pre><code>      7
+     3 8
+    8 1 0
+   2 7 4 4
+  4 5 2 6 5</code></pre>
+<p>Найти путь сверху вниз с максимальной суммой. Из <code>(i, j)</code> можно идти в <code>(i+1, j)</code> или <code>(i+1, j+1)</code>.</p>
+
+<h3>Состояние</h3>
+<p><code>dp[i][j]</code> — максимальная сумма пути от вершины <code>(0,0)</code> до <code>(i, j)</code>.</p>
+
+<h3>Переход</h3>
+<div class="formula">
+  <p><code>dp[i][j] = a[i][j] + max(dp[i−1][j−1], dp[i−1][j])</code></p>
+</div>
+<p>(если <code>j = 0</code> — только <code>dp[i−1][0]</code>; если <code>j = i</code> — только <code>dp[i−1][i−1]</code>).</p>
+
+<h3>Ответ</h3>
+<p><code>max(dp[N−1][j])</code> по всем <code>j</code>.</p>
+
+<pre><code>def max_path_triangle(a):
+    n = len(a)
+    dp = [[0] * n for _ in range(n)]
+    dp[0][0] = a[0][0]
+    for i in range(1, n):
+        for j in range(i + 1):
+            left = dp[i - 1][j - 1] if j &gt; 0 else -10**18
+            up = dp[i - 1][j] if j &lt; i else -10**18
+            dp[i][j] = a[i][j] + max(left, up)
+    return max(dp[n - 1])</code></pre>
+
+<h3>Ручной прогон</h3>
+<table>
+  <thead><tr><th>Строка</th><th>dp</th></tr></thead>
+  <tbody>
+    <tr><td>0</td><td>[7]</td></tr>
+    <tr><td>1</td><td>[10, 15]</td></tr>
+    <tr><td>2</td><td>[18, 16, 15]</td></tr>
+    <tr><td>3</td><td>[20, 25, 20, 19]</td></tr>
+    <tr><td>4</td><td>[24, 30, 27, 26, 24]</td></tr>
+  </tbody>
+</table>
+<p>Ответ: 30 (путь 7 → 3 → 8 → 7 → 5).</p>
+
+<h3>Восстановление</h3>
+<p>Начинаем с <code>j = argmax(dp[N−1])</code>. Идём снизу вверх: если <code>dp[i−1][j−1] &gt; dp[i−1][j]</code>, то <code>j -= 1</code>. Собираем координаты.</p>
+
+<hr>
+
+<h2>Задача 4. «Палиндромные подстроки» (ДП + префиксные суммы)</h2>
+
+<p><strong>Условие.</strong> Дана строка <code>s</code> длины <code>N</code> и <code>Q</code> запросов вида «сколько палиндромных подстрок в <code>s[l..r]</code>?» (считаем все вхождения подстрок-палиндромов внутри отрезка).</p>
+
+<p><em>Примечание: это задача «со звёздочкой» — реально решается за <code>O(N² + Q)</code> через предпосчёт, но с элементами ДП.</em></p>
+
+<h3>Шаг 1: <code>is_pal[l][r]</code></h3>
+<p>Заполняем как в Уроке 24 (Задача 4):</p>
+<pre><code>is_pal[l][r] = (s[l] == s[r]) and (r - l &lt; 2 or is_pal[l+1][r-1])</code></pre>
+
+<h3>Шаг 2: <code>pal_count[l][r]</code></h3>
+<p>Сколько палиндромных подстрок внутри <code>s[l..r]</code>?</p>
+<div class="formula">
+  <p><code>pal_count[l][r] = pal_count[l+1][r] + pal_count[l][r−1] − pal_count[l+1][r−1] + is_pal[l][r]</code></p>
+</div>
+<p>Это классическая «формула включения-исключения» для подсчёта на подотрезках. Добавляем 1, если <code>s[l..r]</code> само — палиндром.</p>
+
+<pre><code>def precompute_pal_counts(s):
+    n = len(s)
+    is_pal = [[False] * n for _ in range(n)]
+    for i in range(n):
+        is_pal[i][i] = True
+    for i in range(n - 1):
+        if s[i] == s[i + 1]:
+            is_pal[i][i + 1] = True
+    for length in range(3, n + 1):
+        for l in range(n - length + 1):
+            r = l + length - 1
+            if s[l] == s[r] and is_pal[l + 1][r - 1]:
+                is_pal[l][r] = True
+
+    pal_count = [[0] * n for _ in range(n)]
+    for i in range(n):
+        pal_count[i][i] = 1
+    for length in range(2, n + 1):
+        for l in range(n - length + 1):
+            r = l + length - 1
+            pal_count[l][r] = (
+                pal_count[l + 1][r]
+                + pal_count[l][r - 1]
+                - (pal_count[l + 1][r - 1] if l + 1 &lt;= r - 1 else 0)
+                + (1 if is_pal[l][r] else 0)
+            )
+    return pal_count</code></pre>
+
+<p><strong>Сложность:</strong> <code>O(N²)</code> на предпосчёт, <code>O(1)</code> на запрос.</p>
+
+<hr>
+
+<h2>Сводная шпаргалка «как распознать ДП»</h2>
+
+<table>
+  <thead>
+    <tr><th>Что в условии</th><th>Что за ДП</th><th>Состояние</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>«Сколько способов набрать сумму»</td><td>Рюкзак / монетки</td><td><code>dp[s]</code></td></tr>
+    <tr><td>«Нельзя брать соседние»</td><td>ДП с шагом 1 и 2</td><td><code>dp[i]</code></td></tr>
+    <tr><td>«Найти общую подпоследовательность»</td><td>LCS</td><td><code>dp[i][j]</code></td></tr>
+    <tr><td>«Редактировать строку минимально»</td><td>Левенштейн</td><td><code>dp[i][j]</code></td></tr>
+    <tr><td>«Путь с прыжками до K»</td><td>ДП + монотонная очередь</td><td><code>dp[i]</code></td></tr>
+    <tr><td>«Обойти все города, N ≤ 20»</td><td>ДП по подмножествам</td><td><code>dp[mask][v]</code></td></tr>
+    <tr><td>«Разбить строку на куски»</td><td>ДП по позиции</td><td><code>dp[i]</code></td></tr>
+    <tr><td>«Сколько подстрок с палиндромом»</td><td>ДП + включение-исключение</td><td><code>pal_count[l][r]</code></td></tr>
+  </tbody>
+</table>
+
+<h3>Типичные ошибки учеников</h3>
+<table>
+  <thead><tr><th>Ошибка</th><th>Как проявляется</th></tr></thead>
+  <tbody>
+    <tr><td>Неправильное состояние (хранят не то)</td><td>Не проходят тесты, «не сходится логика»</td></tr>
+    <tr><td>Забыли базу (<code>dp[0]</code> или <code>dp[0][0]</code>)</td><td>Все переходы отравлены «мусором»</td></tr>
+    <tr><td>Неверное направление обхода в 1D рюкзаке</td><td>Предмет берётся дважды</td></tr>
+    <tr><td>В LCS/Levenshtein перепутали индексы</td><td>Off-by-one — на единицу меньше ответ</td></tr>
+    <tr><td>В bitmask DP забыли <code>1 &lt;&lt; n</code></td><td>Программа падает или даёт неверный ответ</td></tr>
+    <tr><td>В палиндромах забыли <code>is_pal[i][i] = True</code></td><td>Не учитываются одиночные символы</td></tr>
+    <tr><td>В палиндромах <code>dp[l][r]</code> считают только длину 2</td><td>Не находят палиндромы длиной 3+</td></tr>
+  </tbody>
+</table>
+
+</body>
+</html>

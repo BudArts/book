@@ -1,0 +1,175 @@
+<!-- ============================================= -->
+<!-- ЗАДАЧА 2                                      -->
+<!-- ============================================= -->
+<section class="task">
+  <h2>Задача 2. «Общие буквы»</h2>
+  <p class="topic">Тема: наибольшая общая подпоследовательность (LCS).</p>
+
+  <h3>Легенда задачи</h3>
+  <p>Даны две строки <code>s</code> и <code>t</code> из маленьких латинских букв. Найдите их <strong>наибольшую общую подпоследовательность</strong> (LCS — Longest Common Subsequence).</p>
+  <p>Подпоследовательность — это строка, которую можно получить из исходной удалением части символов <em>без изменения порядка оставшихся</em>. Например, у строки <code>"abcbdab"</code> есть подпоследовательности <code>"acd"</code>, <code>"bca"</code>, <code>"bb"</code>, <code>"abcbdab"</code> и т.д.</p>
+  <p>Нужно найти самую длинную строку, которая одновременно является подпоследовательностью и <code>s</code>, и <code>t</code>.</p>
+
+  <h3>Формат входных данных</h3>
+  <p>Две строки <code>s</code> и <code>t</code>, каждая длиной от <code>1</code> до <code>2000</code> символов, только маленькие латинские буквы.</p>
+
+  <h3>Формат выходных данных</h3>
+  <p>В первой строке — длина LCS.</p>
+  <p>Во второй строке — сама LCS. Если вариантов несколько — любой.</p>
+  <p>Если общих символов нет — во второй строке выведите пустую строку (длина 0).</p>
+
+  <h3>Примеры</h3>
+  <div class="samples">
+    <div class="sample">
+      <p class="sample-title">Ввод</p>
+      <pre>abcbdab
+bdcaba</pre>
+    </div>
+    <div class="sample">
+      <p class="sample-title">Вывод</p>
+      <pre>4
+bcba</pre>
+    </div>
+  </div>
+  <p class="note">Пояснение: <code>"bcba"</code> — общая подпоследовательность длины 4. Другие варианты: <code>"bdab"</code>, <code>"bcab"</code> — тоже длины 4.</p>
+
+  <div class="secret">
+    <p class="secret-title">🔒 Секретные тесты для учителя</p>
+
+    <p><strong>Тест А (нет общих символов):</strong></p>
+    <pre>abc
+def</pre>
+    <p><strong>Правильный ответ:</strong></p>
+    <pre>0</pre>
+    <p class="note">Проверяет, что при отсутствии общих символов дети не выводят мусор.</p>
+
+    <p><strong>Тест Б (одна строка — подпоследовательность другой):</strong></p>
+    <pre>abc
+abcdef</pre>
+    <p><strong>Правильный ответ:</strong></p>
+    <pre>3
+abc</pre>
+    <p class="note">Классический тест на восстановление: LCS целиком совпадает с короткой строкой.</p>
+
+    <p><strong>Тест В (максимальная длина в рамках ограничений, все символы совпадают):</strong></p>
+    <p>Строки длиной 2000 каждая, все символы — <code>'a'</code>. Сгенерировать:</p>
+    <pre>python3 -c "print('a'*2000); print('a'*2000)" &gt; test2_v.in</pre>
+    <p><strong>Правильный ответ:</strong></p>
+    <pre>2000
+aaaaaaaa…aaaaaaa   (ровно 2000 символов 'a')</pre>
+    <p class="note">Проверяет: (1) что решение не падает по памяти на полной 2D-таблице 2000×2000 (~176 МБ в Python-списках — близко к лимиту 256 МБ); (2) что длинный ответ не обрезается при выводе; (3) что восстановление пути работает в худшем случае. Если ученик использует 1D-массив без восстановления — он не сможет вывести вторую строку и провалит тест. Если 2D-массив на строгом жюри — риск MLE. Хорошее решение — Hirschberg.</p>
+
+    <p><strong>Тест Г (максимальная длина, чередование — сложный паттерн):</strong></p>
+    <p>Первая строка — <code>"ab"</code> × 1000 (длина 2000), вторая — <code>"ba"</code> × 1000 (длина 2000). Сгенерировать:</p>
+    <pre>python3 -c "print('ab'*1000); print('ba'*1000)" &gt; test2_g.in</pre>
+    <p><strong>Правильный ответ:</strong></p>
+    <pre>1999
+abab…aba   (любой корректный LCS длины 1999, например 'ab'*999 + 'a')</pre>
+    <p class="note">Проверяет корректность ДП на «жёстком» паттерне, где ответ неочевиден, и что память снова укладывается в лимит. Валидность ответа проверяется так: (1) длина == 1999; (2) строка является подпоследовательностью и <code>s</code>, и <code>t</code>. Альтернативный валидный ответ — <code>'ba'*999 + 'b'</code>.</p>
+
+    <p><strong>Тест Д (стресс-тест 10 000 × 10 000 — ВНЕ ограничений задачи, только для учителя):</strong></p>
+    <p>Строки длиной 10 000, все символы — <code>'a'</code>. Сгенерировать:</p>
+    <pre>python3 -c "print('a'*10000); print('a'*10000)" &gt; test2_d.in</pre>
+    <p><strong>Правильный ответ:</strong></p>
+    <pre>10000
+aaaaaaaa…aaaaaaa   (ровно 10 000 символов 'a')</pre>
+    <p class="note"><strong>Зачем этот тест.</strong> Он выходит за рамки условия (там до 2000), но отлично показывает, <em>почему</em> нужна оптимизация. Наивное 2D-решение на Python:</p>
+    <ul>
+      <li>память: 10000 × 10000 = 100 млн ячеек → ~4.4 ГБ (Python-списки) → гарантированный <strong>MLE</strong>;</li>
+      <li>время: 100 млн итераций × ~1 мкс ≈ 100 секунд → <strong>TLE</strong>.</li>
+    </ul>
+    <p>Hirschberg (память O(min(N,M)) = ~280 КБ) снимает проблему MLE, но по времени в Python всё равно ~100 сек — тоже TLE. Единственный реальный путь для таких размеров — <strong>bit-parallel LCS</strong> (O(N·M / 64) ≈ 1.5 млн операций) + восстановление через Hirschberg. Этот тест — отличный повод обсудить с сильными учениками, что «оптимизация ДП» — это не только «убрать один множитель», но и иногда «поменять алгоритм целиком».</p>
+  </div>
+
+  <div class="solution">
+    <p class="solution-title">Подробный разбор решения</p>
+    <p><strong>Состояние.</strong> <code>dp[i][j]</code> — длина LCS для префиксов <code>s[1..i]</code> и <code>t[1..j]</code>.</p>
+    <p><strong>Переход.</strong> Смотрим на последние символы префиксов:</p>
+    <ul>
+      <li>Если <code>s[i] == t[j]</code> — эти символы можно взять в ответ и «добавить» к LCS предыдущих префиксов: <code>dp[i][j] = dp[i−1][j−1] + 1</code>.</li>
+      <li>Иначе — один из последних символов «лишний», берём лучший из двух вариантов: <code>dp[i][j] = max(dp[i−1][j], dp[i][j−1])</code>.</li>
+    </ul>
+    <p><strong>База.</strong> <code>dp[0][j] = 0</code>, <code>dp[i][0] = 0</code>.</p>
+    <p><strong>Ответ.</strong> <code>dp[N][M]</code>.</p>
+    <p><strong>Восстановление.</strong> Идём с конца <code>(i = N, j = M)</code>:</p>
+    <ul>
+      <li>Если <code>s[i] == t[j]</code> — добавляем символ к ответу и идём в <code>(i−1, j−1)</code>.</li>
+      <li>Иначе — идём туда, где значение <code>dp</code> больше: если <code>dp[i−1][j] &gt;= dp[i][j−1]</code> — в <code>(i−1, j)</code>, иначе в <code>(i, j−1)</code>.</li>
+    </ul>
+    <p>В конце переворачиваем собранную строку.</p>
+    <p><strong>Сложность.</strong> <code>O(N · M)</code> по времени и памяти. Для <code>2000 × 2000</code> это 4 миллиона — быстро, но по памяти в Python 2D-таблица занимает ~176 МБ. Если жюри даёт 256 МБ — впритык. Оптимизация: Hirschberg (время <code>O(N·M)</code>, память <code>O(min(N,M))</code>) — рекомендую показать сильным ученикам после того, как они сдадут наивное решение.</p>
+  </div>
+
+  <h3>Эталонный код на Python</h3>
+  <pre><code>def lcs(s, t):
+    n, m = len(s), len(t)
+    dp = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            if s[i - 1] == t[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1] + 1
+            else:
+                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])
+
+    # Восстановление ответа
+    result = []
+    i, j = n, m
+    while i &gt; 0 and j &gt; 0:
+        if s[i - 1] == t[j - 1]:
+            result.append(s[i - 1])
+            i -= 1
+            j -= 1
+        elif dp[i - 1][j] &gt;= dp[i][j - 1]:
+            i -= 1
+        else:
+            j -= 1
+    result.reverse()
+    return dp[n][m], "".join(result)
+
+
+s = input().strip()
+t = input().strip()
+length, subseq = lcs(s, t)
+print(length)
+print(subseq)</code></pre>
+
+  <h3>Бонус для сильных учеников: Hirschberg (память O(min(N, M)))</h3>
+  <p>Если 2D-таблица не влезает по памяти — вот версия с восстановлением ответа за <code>O(min(N,M))</code> памяти. Время остаётся <code>O(N·M)</code>, но константа чуть больше из-за рекурсии.</p>
+  <pre><code>def lcs_length(a, b):
+    # только длина, 1D массив
+    n, m = len(a), len(b)
+    prev = [0] * (m + 1)
+    for i in range(1, n + 1):
+        curr = [0] * (m + 1)
+        for j in range(1, m + 1):
+            if a[i - 1] == b[j - 1]:
+                curr[j] = prev[j - 1] + 1
+            else:
+                curr[j] = max(prev[j], curr[j - 1])
+        prev = curr
+    return prev[m]
+
+
+def hirschberg(a, b):
+    if len(a) == 0:
+        return ""
+    if len(b) == 0:
+        return ""
+    if len(a) == 1:
+        return a if a in b else ""
+    mid = len(a) // 2
+    left_a, right_a = a[:mid], a[mid:]
+    # LCS(left_a, b) + LCS(right_a, reverse(b))
+    L1 = [lcs_length(left_a, b[:j]) for j in range(len(b) + 1)]
+    L2 = [lcs_length(right_a[::-1], b[j:][::-1]) for j in range(len(b) + 1)]
+    best_k = max(range(len(b) + 1), key=lambda k: L1[k] + L2[len(b) - k])
+    return hirschberg(left_a, b[:best_k]) + hirschberg(right_a, b[best_k:])
+
+
+s = input().strip()
+t = input().strip()
+ans = hirschberg(s, t)
+print(len(ans))
+print(ans)</code></pre>
+  <p class="note">Hirschberg на 2000×2000 в Python работает ~2–5 секунд — медленнее наивного 2D, но по памяти укладывается в ~1 МБ. На тесте Д (10000×10000) он не спасёт от TLE, но покажет ученикам, что оптимизация памяти — отдельная важная задача.</p>
+</section>

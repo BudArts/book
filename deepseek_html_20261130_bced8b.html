@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>День 3 — Практикум: задачи по графам и деревьям</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 11.5pt; line-height: 1.5; color: #111;
+    max-width: 960px; margin: 0 auto; padding: 24px; background: #fff;
+  }
+  h1 {
+    font-size: 22pt; line-height: 1.2; margin: 0 0 8px;
+    color: #1a3d6d;
+  }
+  .subtitle {
+    color: #555; font-size: 11pt; margin: 0 0 26px;
+    padding-bottom: 14px; border-bottom: 2px solid #1a3d6d;
+  }
+  .task {
+    margin: 0 0 30px; padding: 0 0 20px;
+    border-bottom: 1px solid #ddd;
+  }
+  .task:last-child { border-bottom: 0; }
+  h2 {
+    font-size: 16pt; line-height: 1.25; margin: 0 0 6px;
+    color: #1a3d6d; page-break-after: avoid;
+  }
+  .topic {
+    font-style: italic; color: #666; margin: 0 0 14px;
+    font-size: 10.5pt;
+  }
+  h3 {
+    font-size: 13pt; line-height: 1.3; margin: 18px 0 8px;
+    color: #333; page-break-after: avoid;
+  }
+  p { margin: 0 0 10px; }
+  ul, ol { margin: 0 0 12px 24px; padding-left: 18px; }
+  li { margin-bottom: 4px; }
+  pre {
+    background: #f5f5f5; border: 1px solid #ddd; border-radius: 6px;
+    padding: 10px 12px; overflow-x: auto; white-space: pre-wrap;
+    word-break: break-word; font-family: Consolas, "Courier New", monospace;
+    font-size: 9.6pt; line-height: 1.35; page-break-inside: avoid;
+  }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    background: #f0f0f0; padding: 1px 3px; border-radius: 3px;
+    font-size: 0.95em;
+  }
+  pre code { background: transparent; padding: 0; }
+  blockquote {
+    border-left: 4px solid #999; margin: 12px 0; padding: 8px 12px;
+    background: #fafafa; color: #333;
+  }
+  table {
+    border-collapse: collapse; width: 100%; margin: 12px 0;
+    font-size: 10.5pt; page-break-inside: avoid;
+  }
+  th, td { border: 1px solid #bbb; padding: 6px 8px; vertical-align: top; text-align: left; }
+  th { background: #eee; }
+  .samples { display: flex; gap: 14px; margin: 10px 0 12px; page-break-inside: avoid; }
+  .sample { flex: 1; min-width: 0; }
+  .sample-title { font-size: 10.5pt; font-weight: 600; color: #444; margin: 0 0 4px; }
+  .note { color: #555; font-size: 10.3pt; font-style: italic; margin: 6px 0 0; }
+  .secret {
+    background: #fff8e6; border: 1px solid #e8c56b;
+    border-radius: 6px; padding: 10px 14px; margin: 14px 0;
+    page-break-inside: avoid;
+  }
+  .secret-title {
+    font-weight: 700; color: #8a6300; margin: 0 0 6px;
+    font-size: 11pt;
+  }
+  .solution {
+    background: #f2f8f4; border: 1px solid #b8d9c4;
+    border-radius: 6px; padding: 12px 16px; margin: 14px 0 0;
+  }
+  .solution-title {
+    font-weight: 700; color: #1f5e3a; margin: 0 0 8px;
+    font-size: 11.5pt;
+  }
+  @media print {
+    body { padding: 0; max-width: none; font-size: 11pt; }
+    pre { overflow: visible; }
+    .task { page-break-inside: auto; }
+    .task + .task h2 { page-break-before: always; }
+    .secret, .solution { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Практикум по темам Дня 3</h1>
+<p class="subtitle">Сборник задач для последнего занятия (Урок 11) по итогам уроков 12–16: DSU, минимальные остовные деревья, Эйлеров обход, диаметр и центр дерева, LCA и запросы на путях. Задачи идут по нарастающей сложности. Для каждой задачи есть условие, форматы ввода/вывода, примеры, секретные тесты для учителя и подробный разбор с эталонным кодом.</p>
+
+<!-- ============================================= -->
+<!-- ЗАДАЧА 1                                      -->
+<!-- ============================================= -->
+<section class="task">
+  <h2>Задача 1. «Друзья по переписке»</h2>
+  <p class="topic">Тема: Система непересекающихся множеств (DSU), разминка.</p>
+
+  <h3>Легенда задачи</h3>
+  <p>В школе учатся <code>N</code> ребят, пронумерованных от <code>1</code> до <code>N</code>. Известно <code>M</code> пар друзей. Дружба транзитивна: если A дружит с B, а B дружит с C, то A, B и C — одна компания.</p>
+  <p>Помогите классному руководителю: посчитайте, сколько всего компаний получилось, и какой размер у самой большой компании.</p>
+
+  <h3>Формат входных данных</h3>
+  <p>Первая строка: <code>N</code> и <code>M</code> (<code>1 ≤ N ≤ 10^5</code>, <code>0 ≤ M ≤ 2·10^5</code>).</p>
+  <p>Следующие <code>M</code> строк: два числа <code>u</code> и <code>v</code> (<code>1 ≤ u, v ≤ N</code>) — ребята <code>u</code> и <code>v</code> дружат.</p>
+
+  <h3>Формат выходных данных</h3>
+  <p>Два числа через пробел: количество компаний и размер самой большой компании.</p>
+
+  <h3>Примеры для детей</h3>
+  <div class="samples">
+    <div class="sample">
+      <p class="sample-title">Ввод</p>
+      <pre>6 3
+1 2
+2 3
+4 5</pre>
+    </div>
+    <div class="sample">
+      <p class="sample-title">Вывод</p>
+      <pre>3 3</pre>
+    </div>
+  </div>
+  <p class="note">Пояснение: компании {1,2,3}, {4,5}, {6}. Всего 3 компании, самая большая — из 3 человек.</p>
+
+  <div class="secret">
+    <p class="secret-title">🔒 Секретные тесты для учителя</p>
+    <p><strong>Тест А (один ученик, ни одной дружбы):</strong></p>
+    <pre>1 0</pre>
+    <p><strong>Правильный ответ:</strong></p>
+    <pre>1 1</pre>
+
+    <p><strong>Тест Б (все в одной компании, есть повторные пары):</strong></p>
+    <pre>4 6
+1 2
+1 3
+1 4
+2 3
+2 4
+3 4</pre>
+    <p><strong>Правильный ответ:</strong></p>
+    <pre>1 4</pre>
+    <p class="note">Проверяет умение игнорировать повторные <code>union</code> (когда обе вершины уже в одной компоненте).</p>
+  </div>
+
+  <div class="solution">
+    <p class="solution-title">Подробный разбор решения</p>
+    <ol>
+      <li>Заводим DSU: <code>parent[v]</code> и <code>size[v]</code>. Изначально каждый — сам себе компания, всего <code>N</code> компаний.</li>
+      <li>Для каждого ребра <code>(u, v)</code> вызываем <code>union(u, v)</code>. Если корни разные — объединяем меньшую компоненту под большую и уменьшаем счётчик компонент на 1.</li>
+      <li>В конце проходим по всем <code>v = 1..N</code>. Если <code>find(v) == v</code> (то есть <code>v</code> — корень компоненты), берём <code>size[v]</code> и обновляем максимум.</li>
+    </ol>
+    <p><strong>Почему повторные рёбра не ломают ответ:</strong> <code>union</code> проверяет, что корни разные. Если <code>u</code> и <code>v</code> уже в одной компоненте — ничего не делаем.</p>
+  </div>
+
+  <h3>Эталонный код на Python</h3>
+  <pre><code>import sys
+input = sys.stdin.readline
+
+n, m = map(int, input().split())
+parent = list(range(n + 1))
+size = [1] * (n + 1)
+components = n
+
+
+def find(v):
+    root = v
+    while parent[root] != root:
+        root = parent[root]
+    while parent[v] != root:
+        parent[v], v = root, parent[v]
+    return root
+
+
+def union(a, b):
+    global components
+    ra, rb = find(a), find(b)
+    if ra == rb:
+        return
+    if size[ra] &lt; size[rb]:
+        ra, rb = rb, ra
+    parent[rb] = ra
+    size[ra] += size[rb]
+    components -= 1
+
+
+for _ in range(m):
+    u, v = map(int, input().split())
+    union(u, v)
+
+max_size = 0
+for v in range(1, n + 1):
+    if find(v) == v:
+        if size[v] &gt; max_size:
+            max_size = size[v]
+
+print(components, max_size)</code></pre>
+</section>
+
+<!-- ============================================= -->
+<!-- ЗАДАЧА 2                                      -->
+<!-- ============================================= -->
+<section class="task">
+  <h2>Задача 2. «Закрытие дорог»</h2>
+  <p class="topic">Тема: DSU «офлайн наоборот» — обрабатываем события в обратном порядке.</p>
+
+  <h3>Легенда задачи</h3>
+  <p>В стране <code>N</code> городов и <code>M</code> двусторонних дорог (пронумерованы от <code>1</code> до <code>M</code>). Дорожная служба закрывает дороги по одной. Известен порядок закрытия.</p>
+  <p>После каждого закрытия выведите количество компонент связности в графе.</p>
+  <p>Гарантируется, что каждая дорога закрывается не более одного раза.</p>
+
+  <h3>Формат входных данных</h3>
+  <p>Первая строка: <code>N</code> и <code>M</code> (<code>1 ≤ N ≤ 10^5</code>, <code>0 ≤ M ≤ 2·10^5</code>).</p>
+  <p>Следующие <code>M</code> строк: <code>u v</code> — дороги в порядке нумерации.</p>
+  <p>Затем строка с числом <code>K</code> (<code>0 ≤ K ≤ M</code>) — количество событий закрытия.</p>
+  <p>Затем строка из <code>K</code> чисел <code>d_1, …, d_K</code> — номера дорог в порядке закрытия.</p>
+
+  <h3>Формат выходных данных</h3>
+  <p><code>K</code> чисел, каждое на новой строке — количество компонент связности после соответствующего закрытия.</p>
+
+  <h3>Примеры для детей</h3>
+  <div class="samples">
+    <div class="sample">
+      <p class="sample-title">Ввод</p>
+      <pre>4 3
+1 2
+2 3
+3 4
+2
+2 1</pre>
+    </div>
+    <div class="sample">
+      <p class="sample-title">Вывод</p>
+      <pre>2
+3</pre>
+    </div>
+  </div>
+  <p class="note">Пояснение: изначально все 4 вершины в одной компоненте. Закрываем дорогу 2 (2–3) → компоненты {1,2} и {3,4} → 2. Закрываем дорогу 1 (1–2) → компоненты {1}, {2}, {3,4} → 3.</p>
+
+  <div class="secret">
+    <p class="secret-title">🔒 Секретные тесты для учителя</p>
+    <p><strong>Тест А (бамбук, закрываем по одной с конца):</strong></p>
+    <pre>5 4
+1 2
+2 3
+3 4
+4 5
+3
+3 2 1</pre>
+    <p><strong>Правильный ответ:</strong></p>
+    <pre>2
+3
+4</pre>
+    <p class="note">Классический тест: если обрабатывать запросы в прямом порядке, придётся каждый раз пересчитывать компоненты заново — TLE. Нужен именно reverse-DSU.</p>
+
+    <p><strong>Тест Б (ничего не закрывается):</strong></p>
+    <pre>3 2
+1 2
+2 3
+0</pre>
+    <p><strong>Правильный ответ:</strong> (пустой вывод — ни одной строки)</p>
+    <p class="note">Проверяет, что дети не падают на <code>K = 0</code>.</p>
+  </div>
+
+  <div class="solution">
+    <p class="solution-title">Подробный разбор решения</p>
+    <p><strong>Наивно:</strong> после каждого закрытия пересчитывать компоненты DFS'ом за <code>O(N + M)</code>. Итого <code>O(K · (N + M))</code> — слишком медленно.</p>
+    <p><strong>Гениальный трюк — reverse-DSU:</strong> удаления превращаются в добавления, а добавлять рёбра DSU умеет мгновенно!</p>
+    <ol>
+      <li>Заведём массив <code>closed[i]</code>, отмечающий дороги, которые когда-либо будут закрыты.</li>
+      <li>Сначала построим DSU для <em>финального</em> графа: сделаем <code>union</code> для всех рёбер, которые НЕ закрываются. Получили состояние после всех <code>K</code> закрытий — обозначим <code>ans[K]</code>.</li>
+      <li>Идём по событиям в обратном порядке <code>i = K−1, K−2, …, 0</code>. На шаге <code>i</code> «отменяем» закрытие <code>closings[i]</code>: делаем <code>union</code> этой дороги. Получаем состояние после <code>i</code> закрытий — это <code>ans[i]</code>.</li>
+      <li>Ответ на запрос <code>i</code> (где <code>i</code> от 1 до <code>K</code>) — это <code>ans[i]</code>.</li>
+    </ol>
+    <p><strong>Сложность:</strong> <code>O((M + K) · α(N))</code> — практически линейно.</p>
+  </div>
+
+  <h3>Эталонный код на Python</h3>
+  <pre><code>import sys
+input = sys.stdin.readline
+
+n, m = map(int, input().split())
+edges = []
+for _ in range(m):
+    u, v = map(int, input().split())
+    edges.append((u, v))
+
+k = int(input())
+if k &gt; 0:
+    closings = list(map(int, input().split()))
+    closings = [c - 1 for c in closings]  # 0-based
+else:
+    closings = []
+
+closed = [False] * m
+for c in closings:
+    closed[c] = True
+
+parent = list(range(n + 1))
+size = [1] * (n + 1)
+components = n
+
+
+def find(v):
+    root = v
+    while parent[root] != root:
+        root = parent[root]
+    while parent[v] != root:
+        parent[v], v = root, parent[v]
+    return root
+
+
+def union(a, b):
+    global components
+    ra, rb = find(a), find(b)
+    if ra == rb:
+        return
+    if size[ra] &lt; size[rb]:
+        ra, rb = rb, ra
+    parent[rb] = ra
+    size[ra] += size[rb]
+    components -= 1
+
+
+# Шаг 1: строим финальное состояние (S_K) — рёбра без закрытых
+for i in range(m):
+    if not closed[i]:
+        union(edges[i][0], edges[i][1])
+
+ans = [0] * (k + 1)
+ans[k] = components
+
+# Шаг 2: идём с конца, "отменяем" закрытия
+for i in range(k - 1, -1, -1):
+    u, v = edges[closings[i]]
+    union(u, v)
+    ans[i] = components
+
+# Выводим ans[1], ans[2], ..., ans[k]
+for i in range(1, k + 1):
+    print(ans[i])</code></pre>
+</section>
+
+<!-- ============================================= -->
+<!-- ЗАДАЧА 3                                      -->
+<!-- ============================================= -->
+<section class="task">
+  <h2>Задача 3. «Оптоволокно для деревень»</h2>
+  <p class="topic">Тема: минимальное остовное дерево (Краскал / Прим).</p>
+
+  <h3>Легенда задачи</h3>
+  <p>Есть <code>N</code> деревень. Известно <code>M</code> возможных кабелей: между парой деревень <code>u</code> и <code>v</code> можно проложить кабель стоимостью <code>w</code>. Нужно соединить все деревни в одну сеть так, чтобы суммарная стоимость была минимальной.</p>
+  <p>Если соединить все деревни в одну сеть невозможно — выведите <code>-1</code>.</p>
+
+  <h3>Формат входных данных</h3>
+  <p>Первая строка: <code>N</code> и <code>M</code> (<code>1 ≤ N ≤ 10^5</code>, <code>0 ≤ M ≤ 2·10^5</code>).</p>
+  <p>Следующие <code>M</code> строк: <code>u v w</code> (<code>1 ≤ u, v ≤ N</code>, <code>1 ≤ w ≤ 10^9</code>) — кабель между <code>u</code> и <code>v</code> стоимостью <code>w</code>.</p>
+
+  <h3>Формат выходных данных</h3>
+  <p>Одно число — минимальная суммарная стоимость, или <code>-1</code>.</p>
+
+  <h3>Примеры для детей</h3>
+  <div class="samples">
+    <div class="sample">
+      <p class="sample-title">Ввод</p>
+      <pre>5 6
+1 2 1
+2 3 2
+3 4 3
+4 5 4
+3 5 5
+1 4 10</pre>
+    </div>
+    <div class="sample">
+      <p class="sample-title">Вывод</p>
+      <pre>10</pre>
+    </div>
+  </div>
+  <p class="note">Берём рёбра 1-2 (1), 2-3 (2), 3-4 (3), 4-5 (4). Сумма = 10. Рёбра 3-5 и 1-4 создали бы цикл — они не нужны.</p>
+
+  <div class="secret">
+    <p class="secret-title">🔒 Секретные тесты для учителя</p>
+    <p><strong>Тест А (несвязный граф):</strong></p>
+    <pre>4 2
+1 2 5
+3 4 5</pre>
+    <p><strong>Правильный ответ:</strong></p>
+    <pre>-1</pre>
+    <p class="note">Проверяет, что после Краскала дети делают проверку <code>taken == n-1</code>.</p>
+
+    <p><strong>Тест Б (единственная вершина без рёбер):</strong></p>
+    <pre>1 0</pre>
+    <p><strong>Правильный ответ:</strong></p>
+    <pre>0</pre>
+    <p class="note">Пустое MST из одной вершины стоит 0 — важно не вывести <code>-1</code>.</p>
+  </div>
+
+  <div class="solution">
+    <p class="solution-title">Подробный разбор решения</p>
+    <p><strong>Идея Краскала:</strong></p>
+    <ol>
+      <li>Сортируем все рёбра по весу.</li>
+      <li>Идём по списку. Для каждого ребра: если оно соединяет две разные компоненты (проверяем через DSU) — берём его и объединяем компоненты. Иначе — пропускаем (создало бы цикл).</li>
+      <li>Останавливаемся, как только взяли <code>N − 1</code> ребро.</li>
+      <li>Если после окончания <code>taken &lt; N − 1</code> — граф был несвязным, выводим <code>-1</code>.</li>
+    </ol>
+    <p><strong>Почему это оптимально:</strong> жадный выбор «взять самое дешёвое ребро, не создающее цикл» на каждом шаге даёт глобально минимальное остовное дерево. (Доказательство через обмен: если самого дешёвого ребра нет в оптимальном ответе, его можно заменить на более дорогое без потери связности.)</p>
+    <p><strong>Сложность:</strong> <code>O(M log M)</code>.</p>
+  </div>
+
+  <h3>Эталонный код на Python</h3>
+  <pre><code>import sys
+input = sys.stdin.readline
+
+n, m = map(int, input().split())
+edges = []
+for _ in range(m):
+    u, v, w = map(int, input().split())
+    edges.append((w, u, v))  # вес первым — чтобы sort() сортировал по цене
+edges.sort()
+
+parent = list(range(n + 1))
+size = [1] * (n + 1)
+
+
+def find(v):
+    root = v
+    while parent[root] != root:
+        root = parent[root]
+    while parent[v] != root:
+        parent[v], v = root, parent[v]
+    return root
+
+
+def union(a, b):
+    ra, rb = find(a), find(b)
+    if ra == rb:
+        return False
+    if size[ra] &lt; size[rb]:
+        ra, rb = rb, ra
+    parent[rb] = ra
+    size[ra] += size[rb]
+    return True
+
+
+total = 0
+taken = 0
+for w, u, v in edges:
+    if union(u, v):
+        total += w
+        taken += 1
+        if taken == n - 1:
+            break
+
+if taken == n - 1:
+    print(total)
+else:
+    print(-1)</code></pre>
+</section>
+
+<!-- ============================================= -->
+<!-- ЗАДАЧА 4                                      -->
+<!-- ============================================= -->
+<section class="task">
+  <h2>Задача 4. «Кто чей предок?»</h2>
+  <p class="topic">Тема: Эйлеров обход, tin/tout.</p>
+
+  <h3>Легенда задачи</h3>
+  <p>Дано дерево из <code>N</code> вершин с корнем в вершине <code>1</code>. Поступает <code>Q</code> запросов: «является ли вершина <code>u</code> предком вершины <code>v</code>?» (вершина считается предком сама себе, то есть при <code>u = v</code> ответ «да»).</p>
+
+  <h3>Формат входных данных</h3>
+  <p>Первая строка: <code>N</code> (<code>1 ≤ N ≤ 10^5</code>).</p>
+  <p>Следующие <code>N − 1</code> строк: <code>u v</code> — рёбра дерева.</p>
+  <p>Затем <code>Q</code> (<code>1 ≤ Q ≤ 10^5</code>).</p>
+  <p>Следующие <code>Q</code> строк: <code>u v</code> — запрос «является ли u предком v?».</p>
+
+  <h3>Формат выходных данных</h3>
+  <p>Для каждого запроса — <code>YES</code> или <code>NO</code> на отдельной строке.</p>
+
+  <h3>Примеры для детей</h3>
+  <div class="samples">
+    <div class="sample">
+      <p class="sample-title">Ввод</p>
+      <pre>5
+1 2
+1 3
+2 4
+2 5
+3
+1 4
+3 4
+2 5</pre>
+    </div>
+    <div class="sample">
+      <p class="sample-title">Вывод</p>
+      <pre>YES
+NO
+YES</pre>
+    </div>
+  </div>
+  <p class="note">Пояснение: дерево 1-{2,3}, 2-{4,5}. 1 — предок 4 → YES. 3 не предок 4 → NO. 2 — предок 5 → YES.</p>
+
+  <div class="secret">
+    <p class="secret-title">🔒 Секретные тесты для учителя</p>
+    <p><strong>Тест А (вершина сама себе предок):</strong></p>
+    <pre>3
+1 2
+2 3
+2
+2 2
+1 3</pre>
+    <p><strong>Правильный ответ:</strong></p>
+    <pre>YES
+YES</pre>
+    <p class="note">Проверяет, что дети не забыли случай <code>u = v</code> (он должен давать YES).</p>
+
+    <p><strong>Тест Б (проверка направления):</strong></p>
+    <pre>2
+1 2
+2
+1 2
+2 1</pre>
+    <p><strong>Правильный ответ:</strong></p>
+    <pre>YES
+NO</pre>
+    <p class="note">Проверяет, что дети правильно понимают: предок — это тот, кто ближе к корню.</p>
+  </div>
+
+  <div class="solution">
+    <p class="solution-title">Подробный разбор решения</p>
+    <p><strong>Наивно:</strong> подниматься от <code>v</code> вверх по родителям до корня и проверять, встретили ли мы <code>u</code>. <code>O(N)</code> на запрос — суммарно <code>O(Q · N)</code>, TLE.</p>
+    <p><strong>Идея — Эйлеров обход:</strong> запускаем DFS из корня и записываем для каждой вершины два числа:</p>
+    <ul>
+      <li><code>tin[v]</code> — момент входа в вершину (присваивается при первом посещении);</li>
+      <li><code>tout[v]</code> — момент выхода из вершины (присваивается после обхода всех детей).</li>
+    </ul>
+    <p><strong>Ключевое свойство:</strong> поддерево вершины <code>u</code> занимает непрерывный отрезок времени <code>[tin[u], tout[u]]</code>. Поэтому вершина <code>v</code> лежит в поддереве <code>u</code> тогда и только тогда, когда:</p>
+    <blockquote>
+      <p><code>tin[u] ≤ tin[v]</code> и <code>tout[u] ≥ tout[v]</code>.</p>
+    </blockquote>
+    <p>Проверка выполняется за <code>O(1)</code> — итого <code>O(N + Q)</code> на всю задачу.</p>
+  </div>
+
+  <h3>Эталонный код на Python</h3>
+  <pre><code>import sys
+sys.setrecursionlimit(300000)
+input = sys.stdin.readline
+
+n = int(input())
+g = [[] for _ in range(n + 1)]
+for _ in range(n - 1):
+    u, v = map(int, input().split())
+    g[u].append(v)
+    g[v].append(u)
+
+tin = [0] * (n + 1)
+tout = [0] * (n + 1)
+timer = 0
+
+
+def dfs(v, p):
+    global timer
+    timer += 1
+    tin[v] = timer
+    for to in g[v]:
+        if to != p:
+            dfs(to, v)
+    timer += 1
+    tout[v] = timer
+
+
+dfs(1, 0)
+
+q = int(input())
+for _ in range(q):
+    u, v = map(int, input().split())
+    if tin[u] &lt;= tin[v] and tout[u] &gt;= tout[v]:
+        print("YES")
+    else:
+        print("NO")</code></pre>
+</section>
+
+<!-- ============================================= -->
+<!-- ЗАДАЧА 5                                      -->
+<!-- ============================================= -->
+<section class="task">
+  <h2>Задача 5. «Дальняя дорога»</h2>
+  <p class="topic">Тема: диаметр дерева и центр дерева (два BFS).</p>
+
+  <h3>Легенда задачи</h3>
+  <p>Дано дерево из <code>N</code> вершин. Найдите:</p>
+  <ul>
+    <li><strong>диаметр</strong> — длину самого длинного пути между двумя вершинами (в рёбрах);</li>
+    <li><strong>одну из центральных вершин</strong> — вершину, максимальное расстояние от которой до любой другой вершины минимально.</li>
+  </ul>
+  <p>Если центров две — можно вывести любую.</p>
+
+  <h3>Формат входных данных</h3>
+  <p>Первая строка: <code>N</code> (<code>1 ≤ N ≤ 10^5</code>).</p>
+  <p>Следующие <code>N − 1</code> строк: <code>u v</code> — рёбра дерева.</p>
+
+  <h3>Формат выходных данных</h3>
+  <p>Два числа через пробел: длина диаметра и номер одной из центральных вершин.</p>
+
+  <h3>Примеры для детей</h3>
+  <div class="samples">
+    <div class="sample">
+      <p class="sample-title">Ввод</p>
+      <pre>6
+1 2
+2 3
+2 4
+4 5
+4 6</pre>
+    </div>
+    <div class="sample">
+      <p class="sample-title">Вывод</p>
+      <pre>3 4</pre>
+    </div>
+  </div>
+  <p class="note">Пояснение: диаметр — путь 5–4–2–3 (или 6–4–2–3, или 5–4–2–1) длины 3. Центр — вершина 4 (также подойдёт 2).</p>
+
+  <div class="secret">
+    <p class="secret-title">🔒 Секретные тесты для учителя</p>
+    <p><strong>Тест А (бамбук длины 3):</strong></p>
+    <pre>4
+1 2
+2 3
+3 4</pre>
+    <p><strong>Правильный ответ:</strong> <code>3 2</code> или <code>3 3</code> — оба верны.</p>
+    <p class="note">Проверяет, что для чётной длины диаметра дети не путаются с серединой.</p>
+
+    <p><strong>Тест Б (звезда):</strong></p>
+    <pre>5
+1 2
+1 3
+1 4
+1 5</pre>
+    <p><strong>Правильный ответ:</strong></p>
+    <pre>2 1</pre>
+    <p class="note">Диаметр — любой путь из листа в другой лист через центр (длина 2). Центр — вершина 1.</p>
+  </div>
+
+  <div class="solution">
+    <p class="solution-title">Подробный разбор решения</p>
+    <p><strong>Диаметр дерева через два BFS:</strong></p>
+    <ol>
+      <li>Запускаем BFS из любой вершины (например, из 1). Находим самую дальнюю от неё — назовём её <code>A</code>.</li>
+      <li>Запускаем BFS из <code>A</code>. Находим самую дальнюю от <code>A</code> — назовём её <code>B</code>.</li>
+      <li>Расстояние <code>dist(A, B)</code> — это диаметр.</li>
+    </ol>
+    <p><strong>Почему это работает (интуиция):</strong> возьмите дерево «за две самые далёкие точки» — оно вытянется в палку с отростками. Из любой точки дальше всего бежать к одному из концов этой палки. Значит, первый BFS обязательно попадёт в конец диаметра, а второй BFS из этого конца найдёт другой конец.</p>
+    <p><strong>Как найти центр:</strong> центр всегда лежит на диаметральном пути, ровно посередине. Восстанавливаем путь от <code>B</code> до <code>A</code> через массив <code>parent</code> (сохранён во втором BFS), берём вершину с индексом <code>len(path) // 2</code>.</p>
+    <p><strong>Сложность:</strong> <code>O(N)</code> на каждый BFS, итого <code>O(N)</code>.</p>
+    <p><strong>⚠️ Если дерево взвешенное:</strong> BFS не подходит (он не учитывает веса). Нужно делать DFS с накоплением суммы, либо Дейкстру. Для невзвешенных деревьев (как в этой задаче) BFS — оптимальный выбор.</p>
+  </div>
+
+  <h3>Эталонный код на Python</h3>
+  <pre><code>from collections import deque
+import sys
+input = sys.stdin.readline
+
+n = int(input())
+g = [[] for _ in range(n + 1)]
+for _ in range(n - 1):
+    u, v = map(int, input().split())
+    g[u].append(v)
+    g[v].append(u)
+
+
+def bfs(start):
+    dist = [-1] * (n + 1)
+    par = [-1] * (n + 1)
+    dist[start] = 0
+    q = deque([start])
+    far = start
+    while q:
+        v = q.popleft()
+        if dist[v] &gt; dist[far]:
+            far = v
+        for to in g[v]:
+            if dist[to] == -1:
+                dist[to] = dist[v] + 1
+                par[to] = v
+                q.append(to)
+    return far, dist, par
+
+
+# Шаг 1: любая вершина → конец диаметра A
+A, _, _ = bfs(1)
+# Шаг 2: из A → другой конец B, попутно получаем dist и parent
+B, distA, parA = bfs(A)
+diameter = distA[B]
+
+# Восстанавливаем путь B → A
+path = []
+cur = B
+while cur != -1:
+    path.append(cur)
+    cur = parA[cur]
+
+center = path[len(path) // 2]
+print(diameter, center)</code></pre>
+</section>
+
+<!-- ============================================= -->
+<!-- ЗАДАЧА 6                                      -->
+<!-- ============================================= -->
+<section class="task">
+  <h2>Задача 6. «Семейные вопросы»</h2>
+  <p class="topic">Тема: LCA (двоичный подъём) + расстояние между вершинами.</p>
+
+  <h3>Легенда задачи</h3>
+  <p>Дано дерево из <code>N</code> вершин с корнем в вершине <code>1</code>. Поступает <code>Q</code> запросов: <code>u v</code> — каково расстояние (в рёбрах) между <code>u</code> и <code>v</code>?</p>
+
+  <h3>Формат входных данных</h3>
+  <p>Первая строка: <code>N</code> (<code>1 ≤ N ≤ 10^5</code>).</p>
+  <p>Следующие <code>N − 1</code> строк: <code>u v</code> — рёбра дерева.</p>
+  <p>Затем <code>Q</code> (<code>1 ≤ Q ≤ 10^5</code>).</p>
+  <p>Следующие <code>Q</code> строк: <code>u v</code> — запросы.</p>
+
+  <h3>Формат выходных данных</h3>
+  <p>Для каждого запроса — одно число (расстояние) на отдельной строке.</p>
+
+  <h3>Примеры для детей</h3>
+  <div class="samples">
+    <div class="sample">
+      <p class="sample-title">Ввод</p>
+      <pre>8
+1 2
+1 3
+2 4
+2 5
+3 6
+6 7
+6 8
+2
+4 7
+7 8</pre>
+    </div>
+    <div class="sample">
+      <p class="sample-title">Вывод</p>
+      <pre>5
+2</pre>
+    </div>
+  </div>
+  <p class="note">Пояснение: dist(4,7): путь 4–2–1–3–6–7 — 5 рёбер. dist(7,8): путь 7–6–8 — 2 ребра.</p>
+
+  <div class="secret">
+    <p class="secret-title">🔒 Секретные тесты для учителя</p>
+    <p><strong>Тест А (бамбук, длинные расстояния):</strong></p>
+    <pre>5
+1 2
+2 3
+3 4
+4 5
+3
+1 5
+2 4
+3 3</pre>
+    <p><strong>Правильный ответ:</strong></p>
+    <pre>4
+2
+0</pre>
+    <p class="note">Проверяет граничные случаи: расстояние между крайними вершинами, между серединными, и расстояние вершины до себя.</p>
+
+    <p><strong>Тест Б (разные ветки):</strong></p>
+    <pre>4
+1 2
+1 3
+1 4
+2
+2 3
+2 4</pre>
+    <p><strong>Правильный ответ:</strong></p>
+    <pre>2
+2</pre>
+    <p class="note">LCA двух вершин из разных веток — корень. Классический случай, который часто забывают в наивной реализации LCA.</p>
+  </div>
+
+  <div class="solution">
+    <p class="solution-title">Подробный разбор решения</p>
+    <p><strong>Наивно:</strong> для каждого запроса поднимаем более глубокую вершину до уровня второй, потом синхронно обе вверх до встречи. <code>O(N)</code> на запрос → <code>O(Q · N)</code> — TLE.</p>
+    <p><strong>Двоичный подъём:</strong> предпосчитаем таблицу <code>up[k][v]</code> — предок вершины <code>v</code> на <code>2^k</code> шагов вверх.</p>
+    <ul>
+      <li><code>up[0][v] = parent[v]</code>.</li>
+      <li><code>up[k][v] = up[k−1][ up[k−1][v] ]</code> — прыжок на <code>2^k</code> = два прыжка по <code>2^(k−1)</code>.</li>
+    </ul>
+    <p><strong>Алгоритм LCA(u, v):</strong></p>
+    <ol>
+      <li>Выравниваем глубины: пусть <code>u</code> глубже. Поднимаем <code>u</code> на <code>depth[u] − depth[v]</code>, раскладывая разницу в степени двойки.</li>
+      <li>Если <code>u == v</code> — возвращаем <code>u</code>.</li>
+      <li>Идём <code>k</code> от <code>LOG−1</code> вниз до 0. Если <code>up[k][u] ≠ up[k][v]</code> — прыгаем обеими вершинами.</li>
+      <li>В конце возвращаем <code>parent[u]</code>.</li>
+    </ol>
+    <p><strong>Расстояние:</strong></p>
+    <blockquote><p><code>dist(u, v) = depth[u] + depth[v] − 2 · depth[lca(u, v)]</code></p></blockquote>
+    <p>Сложность: <code>O(N log N)</code> на предпосчёт + <code>O(log N)</code> на запрос.</p>
+  </div>
+
+  <h3>Эталонный код на Python</h3>
+  <pre><code>import sys
+sys.setrecursionlimit(300000)
+input = sys.stdin.readline
+
+n = int(input())
+g = [[] for _ in range(n + 1)]
+for _ in range(n - 1):
+    u, v = map(int, input().split())
+    g[u].append(v)
+    g[v].append(u)
+
+LOG = max(1, n.bit_length())
+depth = [0] * (n + 1)
+parent = [0] * (n + 1)
+visited = [False] * (n + 1)
+
+
+def dfs(v, p, d):
+    visited[v] = True
+    parent[v] = p
+    depth[v] = d
+    for to in g[v]:
+        if not visited[to]:
+            dfs(to, v, d + 1)
+
+
+dfs(1, 0, 0)
+
+up = [[0] * (n + 1) for _ in range(LOG)]
+up[0] = parent[:]
+for k in range(1, LOG):
+    prev = up[k - 1]
+    curr = up[k]
+    for v in range(1, n + 1):
+        curr[v] = prev[prev[v]]
+
+
+def lca(u, v):
+    if depth[u] &lt; depth[v]:
+        u, v = v, u
+    diff = depth[u] - depth[v]
+    k = 0
+    while diff &gt; 0:
+        if diff &amp; 1:
+            u = up[k][u]
+        diff &gt;&gt;= 1
+        k += 1
+    if u == v:
+        return u
+    for k in range(LOG - 1, -1, -1):
+        if up[k][u] != up[k][v]:
+            u = up[k][u]
+            v = up[k][v]
+    return up[0][u]
+
+
+q = int(input())
+for _ in range(q):
+    u, v = map(int, input().split())
+    w = lca(u, v)
+    print(depth[u] + depth[v] - 2 * depth[w])</code></pre>
+</section>
+
+<!-- ============================================= -->
+<!-- ЗАДАЧА 7                                      -->
+<!-- ============================================= -->
+<section class="task">
+  <h2>Задача 7. СУПЕР-БОСС: «Самый слабый мост»</h2>
+  <p class="topic">Тема: LCA + минимум на пути (двоичный подъём с таблицей <code>mn</code>).</p>
+
+  <h3>Легенда задачи</h3>
+  <p>Дано дерево из <code>N</code> вершин. На каждом ребре висит число — грузоподъёмность моста. Поступает <code>Q</code> запросов: <code>u v</code> — «какой максимальный груз можно провезти из <code>u</code> в <code>v</code>?».</p>
+  <p>Ответ на запрос — <strong>минимум</strong> из грузоподъёмностей всех мостов на пути от <code>u</code> до <code>v</code> (ведь если хотя бы один мост не выдержит — ехать нельзя).</p>
+
+  <h3>Формат входных данных</h3>
+  <p>Первая строка: <code>N</code> (<code>2 ≤ N ≤ 10^5</code>).</p>
+  <p>Следующие <code>N − 1</code> строк: <code>u v w</code> (<code>1 ≤ u, v ≤ N</code>, <code>1 ≤ w ≤ 10^9</code>) — ребро и его вес.</p>
+  <p>Затем <code>Q</code> (<code>1 ≤ Q ≤ 10^5</code>).</p>
+  <p>Следующие <code>Q</code> строк: <code>u v</code> — запросы.</p>
+
+  <h3>Формат выходных данных</h3>
+  <p>Для каждого запроса — минимальный вес ребра на пути между <code>u</code> и <code>v</code>, одно число на строке.</p>
+
+  <h3>Примеры для детей</h3>
+  <div class="samples">
+    <div class="sample">
+      <p class="sample-title">Ввод</p>
+      <pre>5
+1 2 5
+2 3 3
+2 4 7
+4 5 2
+3
+1 3
+1 5
+3 4</pre>
+    </div>
+    <div class="sample">
+      <p class="sample-title">Вывод</p>
+      <pre>3
+2
+3</pre>
+    </div>
+  </div>
+  <p class="note">Пояснение: для 1–3 путь 1–2–3, рёбра 5 и 3, минимум 3. Для 1–5 путь 1–2–4–5, рёбра 5, 7, 2, минимум 2. Для 3–4 путь 3–2–4, рёбра 3 и 7, минимум 3.</p>
+
+  <div class="secret">
+    <p class="secret-title">🔒 Секретные тесты для учителя</p>
+    <p><strong>Тест А (бамбук, слабое ребро в середине):</strong></p>
+    <pre>4
+1 2 100
+2 3 50
+3 4 200
+2
+1 4
+2 3</pre>
+    <p><strong>Правильный ответ:</strong></p>
+    <pre>50
+50</pre>
+    <p class="note">Классика: минимальное ребро в середине пути. Если ребёнок неправильно обрабатывает «совместный подъём» в LCA, ответ будет 100 или 200.</p>
+
+    <p><strong>Тест Б (вершины в разных ветках):</strong></p>
+    <pre>3
+1 2 10
+1 3 20
+2
+2 3
+2 2</pre>
+    <p><strong>Правильный ответ:</strong></p>
+    <pre>10
+1000000000000000000</pre>
+    <p class="note">Запрос «2 2» — путь пустой, рёбер нет. Ответ — <code>INF</code> (в нашем коде <code>10^18</code>). Это показывает: важно не забыть, что для <code>u = v</code> путь пуст. (Формально можно оговорить в условии, что <code>u ≠ v</code>, но тест проверяет аккуратность кода — если ребёнок пишет <code>min(ans, mn[0][u], mn[0][v])</code>, то у нас <code>mn[0][root] = INF</code>, поэтому результат <code>INF</code>.)</p>
+  </div>
+
+  <div class="solution">
+    <p class="solution-title">Подробный разбор решения</p>
+    <p><strong>Идея:</strong> расширяем таблицу двоичного подъёма из Урока 15. Рядом с <code>up[k][v]</code> храним:</p>
+    <blockquote><p><code>mn[k][v]</code> = минимальный вес ребра на пути от <code>v</code> вверх на <code>2^k</code> шагов.</p></blockquote>
+    <p><strong>Заполнение:</strong></p>
+    <ul>
+      <li><code>mn[0][v] = w</code>, где <code>w</code> — вес ребра от <code>v</code> к его родителю (у корня <code>INF</code>).</li>
+      <li><code>mn[k][v] = min( mn[k−1][v], mn[k−1][ up[k−1][v] ] )</code> — минимум на <code>2^k</code> шагов = минимум из «первых <code>2^(k−1)</code>» и «следующих <code>2^(k−1)</code>».</li>
+    </ul>
+    <p><strong>Ответ на запрос <code>path_min(u, v)</code>:</strong></p>
+    <ol>
+      <li>Выравниваем глубины: если <code>u</code> глубже, поднимаем <code>u</code> к <code>v</code>, собирая <code>mn[k][u]</code> с каждого прыжка в общий <code>ans</code>.</li>
+      <li>Если после выравнивания <code>u == v</code> — возвращаем <code>ans</code>.</li>
+      <li>Иначе идём <code>k</code> от <code>LOG−1</code> вниз. Если <code>up[k][u] ≠ up[k][v]</code> — прыгаем обеими и берём <code>mn[k][u]</code> и <code>mn[k][v]</code> в <code>ans</code>.</li>
+      <li>В конце <code>u</code> и <code>v</code> — дети LCA. Забираем ещё <code>mn[0][u]</code> и <code>mn[0][v]</code> в <code>ans</code>.</li>
+    </ol>
+    <p><strong>Сложность:</strong> <code>O(N log N)</code> на предпосчёт, <code>O(log N)</code> на запрос.</p>
+    <p><strong>⚠️ Замечание про <code>u = v</code>:</strong> путь пуст, рёбер нет. Формально минимум не определён. В коде у нас <code>ans = INF</code>, и для <code>u = v</code> код возвращает <code>INF</code> (в примере Б ожидается <code>10^18</code>). В реальной задаче можно либо гарантировать <code>u ≠ v</code>, либо оговорить, что ответ — <code>INF</code>. Полезно обсудить с детьми.</p>
+    <p><strong>Связка с Днём 2:</strong> эта задача — ровно «задача-босс» из Дня 2 («Негабаритный груз»), где мы делали бинарный поиск по весу + BFS. Здесь же решение мгновенное, без бинпоиска — просто за счёт предпосчёта <code>mn</code>. Хороший повод показать детям: одна и та же задача может иметь разные решения, и «деревья + LCA» дают ответ в разы быстрее.</p>
+  </div>
+
+  <h3>Эталонный код на Python</h3>
+  <pre><code>import sys
+sys.setrecursionlimit(300000)
+input = sys.stdin.readline
+
+n = int(input())
+g = [[] for _ in range(n + 1)]
+for _ in range(n - 1):
+    u, v, w = map(int, input().split())
+    g[u].append((v, w))
+    g[v].append((u, w))
+
+LOG = max(1, n.bit_length())
+INF = 10**18
+depth = [0] * (n + 1)
+up = [[0] * (n + 1) for _ in range(LOG)]
+mn = [[INF] * (n + 1) for _ in range(LOG)]
+visited = [False] * (n + 1)
+
+
+def dfs(v, p, d, w):
+    visited[v] = True
+    depth[v] = d
+    up[0][v] = p
+    mn[0][v] = w  # вес ребра от v к родителю (у корня INF)
+    for to, wt in g[v]:
+        if not visited[to]:
+            dfs(to, v, d + 1, wt)
+
+
+dfs(1, 0, 0, INF)
+
+for k in range(1, LOG):
+    for v in range(1, n + 1):
+        mid = up[k - 1][v]
+        up[k][v] = up[k - 1][mid]
+        mn[k][v] = min(mn[k - 1][v], mn[k - 1][mid])
+
+
+def path_min(u, v):
+    if depth[u] &lt; depth[v]:
+        u, v = v, u
+    ans = INF
+
+    # Выравниваем глубины
+    diff = depth[u] - depth[v]
+    k = 0
+    while diff &gt; 0:
+        if diff &amp; 1:
+            ans = min(ans, mn[k][u])
+            u = up[k][u]
+        diff &gt;&gt;= 1
+        k += 1
+
+    if u == v:
+        return ans
+
+    # Совместный подъём
+    for k in range(LOG - 1, -1, -1):
+        if up[k][u] != up[k][v]:
+            ans = min(ans, mn[k][u], mn[k][v])
+            u = up[k][u]
+            v = up[k][v]
+
+    # Финальные рёбра до LCA
+    ans = min(ans, mn[0][u], mn[0][v])
+    return ans
+
+
+q = int(input())
+for _ in range(q):
+    u, v = map(int, input().split())
+    print(path_min(u, v))</code></pre>
+</section>
+
+</body>
+</html>
